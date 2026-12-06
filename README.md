@@ -212,6 +212,10 @@ Refer to [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards and submission 
 
 ---
 
+## Demo data
+
+Demo data: the terminal output on the project page and the sample results in this README are hardcoded samples that only show how the tool works. Every host, domain and organisation in them is fictional.
+
 ## License
 
 MIT License, see [LICENSE](LICENSE) for details.
