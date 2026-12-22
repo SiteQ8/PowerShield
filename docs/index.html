@@ -1,268 +1,482 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="description" content="PowerShield — Enterprise Windows Server Hardening Framework. CIS Benchmark, NIST 800-53, DISA STIG, Microsoft Security Baselines.">
-<title>PowerShield — Windows Server Hardening Framework</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230078d4'/><text x='8' y='12' text-anchor='middle' font-size='10' fill='white' font-weight='bold'>P</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Cascadia+Code:wght@400;600;700&family=Segoe+UI:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerShield: 126 settings worth checking on a Windows server</title>
+<meta name="description" content="One PowerShell script for Windows Server 2019 and 2022. It reads 126 settings, says what each should be, writes the results as HTML, CSV and JSON and, when asked, changes 48 of them.">
+<meta name="author" content="Ali AlEnezi">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0d1117;--bg2:#161b22;--surface:#1c2333;--text:#e6edf3;--text2:#8b949e;--text3:#484f58;
---accent:#0078d4;--accent2:#1a8aff;--accent-dim:#0078d410;--pass:#22c55e;--fail:#ef4444;--warn:#eab308;
---border:#21262d;--mono:'Cascadia Code','Consolas',monospace;--sans:'Segoe UI',system-ui,sans-serif}
-body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
-.container{max-width:1080px;margin:0 auto;padding:0 24px}
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
+:root {
+  color-scheme: light;
+  --bg: #f2f6fb; --panel: #ffffff; --line: #cad7e7; --edge: #8ba0ba; --ink: #10233d; --soft: #4a5d76;
+  --navy: #12407a; --deep: #0c2f5c; --on-navy: #ffffff; --on-navy-soft: #c4d9f0; --sky: #8fd6ff; --fix: #7a4a00;
+  --sans: 'Alexandria', system-ui, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); }
+h1, h2, p, dl, dd { margin: 0; }
+h1, h2 { font-weight: 600; text-wrap: balance; }
+a { color: var(--navy); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+button, input { font: inherit; color: inherit; }
+code { font-family: var(--mono); }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1240px, 100% - 2 * clamp(16px, 4vw, 40px)); margin-inline: auto; }
 
-/* Header bar */
-.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;justify-content:space-between}
-.topbar-brand{font-family:var(--mono);font-size:0.92rem;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:8px}
-.topbar-brand span{color:var(--text3);font-weight:400;font-size:0.72rem}
-.topbar-links{display:flex;gap:16px;font-size:0.78rem}
-.topbar-links a{color:var(--text2);text-decoration:none;transition:color .15s}
-.topbar-links a:hover{color:var(--accent)}
+.top { background: var(--deep); color: var(--on-navy); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 76px; padding-block: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; color: inherit; font-weight: 600; font-size: 20px; text-decoration: none; }
+.brand img { width: 44px; height: 44px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.top nav :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: var(--on-navy-soft); font-size: 15px; text-decoration: none; cursor: pointer; }
+.top nav :is(a, button):hover { color: var(--on-navy); }
+.top :focus-visible, .hero :focus-visible { outline-color: var(--sky); }
 
-/* Hero */
-.hero{padding:64px 0 48px;text-align:center;border-bottom:1px solid var(--border)}
-.hero h1{font-family:var(--mono);font-size:2.8rem;font-weight:700;color:var(--accent);letter-spacing:-1.5px;margin-bottom:8px}
-.hero-sub{font-size:1rem;color:var(--text2);max-width:640px;margin:0 auto 20px;line-height:1.7}
-.hero-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
-.htag{padding:4px 12px;border-radius:4px;font-family:var(--mono);font-size:0.68rem;font-weight:600;color:var(--accent);border:1px solid #0078d430;background:var(--accent-dim)}
-.hero-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.btn{padding:10px 24px;border-radius:6px;font-family:var(--mono);font-size:0.82rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all .15s;display:inline-block;border:none}
-.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2)}
-.btn-secondary{background:var(--bg2);border:1px solid var(--border);color:var(--text2)}.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.hero { background: var(--navy); color: var(--on-navy); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px 72px; align-items: end; padding-block: 60px 56px; }
+h1 { font-size: clamp(32px, 1.2rem + 2.5vw, 52px); line-height: 1.15; letter-spacing: -.02em; }
+.hero p { color: var(--on-navy-soft); font-size: 17px; }
+.first { display: flex; flex-wrap: wrap; gap: 12px; grid-column: 1 / -1; }
+.first pre { margin: 0; padding: 12px 20px; background: var(--deep); border-radius: 4px; font: 15px/1.7 var(--mono); overflow-x: auto; }
+.btn { display: inline-flex; align-items: center; min-height: 50px; padding: 8px 24px; background: var(--sky); border-radius: 4px; color: var(--deep); font-weight: 600; text-decoration: none; }
+.btn:active { opacity: .85; }
 
-/* Terminal */
-.terminal{background:#010409;border:1px solid var(--border);border-radius:8px;overflow:hidden;max-width:740px;margin:48px auto}
-.terminal-bar{background:var(--bg2);padding:8px 14px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:0.68rem;color:var(--text3)}
-.terminal-dot{width:10px;height:10px;border-radius:50%}
-.terminal-body{padding:18px;font-family:var(--mono);font-size:0.72rem;line-height:1.85;color:var(--text2);overflow-x:auto;white-space:pre}
-.ta{color:var(--accent)}.tp{color:var(--pass)}.tf{color:var(--fail)}.tw{color:var(--warn)}.tb{color:var(--text);font-weight:600}
+.list { padding-block: 56px 64px; }
+.list-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 40px; align-items: end; }
+h2 { font-size: clamp(22px, 1.1rem + .8vw, 28px); line-height: 1.3; }
+.list-head p { margin-top: 6px; color: var(--soft); }
+.ask { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.ask input[type='search'] { width: 260px; min-height: 46px; padding: 8px 14px; background: var(--panel); border: 1px solid var(--edge); border-radius: 4px; }
+.ask label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.ask input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--navy); }
+.mods { margin-top: 28px; border-bottom: 1px solid var(--line); }
+details { border-top: 1px solid var(--line); }
+summary { display: grid; grid-template-columns: 250px minmax(0, 1fr) auto 20px; gap: 4px 28px; align-items: center; padding: 15px 0; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ''; width: 9px; height: 9px; margin-inline-start: 4px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); }
+details[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+summary:hover .nm { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.nm { font-weight: 600; font-size: 17px; }
+.nt, .ct { color: var(--soft); font-size: 15px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+details table { margin-bottom: 28px; background: var(--panel); border: 1px solid var(--line); }
+th, td { padding: 11px 16px; border-top: 1px solid var(--line); text-align: start; vertical-align: baseline; font-weight: 400; }
+thead th { border-top: 0; color: var(--soft); font-size: 14px; }
+tbody th { width: 27%; font-weight: 600; }
+details td:nth-child(2) { width: 17%; }
+details td:nth-child(3) { color: var(--soft); }
+details td:nth-child(3) code { font-size: 13px; overflow-wrap: anywhere; }
+details td:nth-child(4) { width: 12%; white-space: nowrap; color: var(--soft); }
+details td:nth-child(5) { width: 11%; white-space: nowrap; color: var(--soft); }
+tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
+.none { padding-block: 20px; color: var(--soft); }
 
-/* Stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:48px 0 0}
-@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px 16px;text-align:center}
-.stat-num{font-family:var(--mono);font-size:2rem;font-weight:700;color:var(--accent)}
-.stat-label{font-size:0.72rem;color:var(--text3);margin-top:4px;text-transform:uppercase;letter-spacing:0.5px}
+.fix { padding-block: 60px 64px; background: var(--panel); border-block: 1px solid var(--line); }
+.fix > .wrap > p { max-width: 70ch; margin-top: 10px; color: var(--soft); }
+.fix table { margin-block: 28px; }
+.fix :is(th, td) { padding: 14px 28px 14px 0; }
+.fix tbody th { width: 20%; }
+.fix td { color: var(--soft); }
+.fix td:last-child { width: 40%; padding-inline-end: 0; color: var(--ink); }
 
-/* Sections */
-.section{padding:48px 0;border-bottom:1px solid var(--border)}
-.section:last-of-type{border-bottom:none}
-.section-label{font-family:var(--mono);font-size:0.7rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px}
-.section-title{font-size:1.3rem;font-weight:600;margin-bottom:8px}
-.section-desc{font-size:0.9rem;color:var(--text2);line-height:1.7;max-width:640px;margin-bottom:24px}
+.run { padding-block: 60px 64px; }
+.run .wrap > p { max-width: 70ch; margin-top: 10px; color: var(--soft); }
+.run dl { margin-top: 28px; }
+.run dl > div { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 4px 40px; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--line); }
+.run dt { font: 14px/1.6 var(--mono); overflow-wrap: anywhere; }
+.run dd { color: var(--soft); }
 
-/* Module grid */
-.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
-.mod{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;transition:border-color .15s;display:flex;gap:12px}
-.mod:hover{border-color:var(--accent)}
-.mod-num{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:0.72rem;font-weight:700;background:var(--accent-dim);color:var(--accent);border:1px solid #0078d420;flex-shrink:0}
-.mod-content{flex:1;min-width:0}
-.mod-name{font-weight:600;font-size:0.88rem;margin-bottom:2px}
-.mod-ref{font-family:var(--mono);font-size:0.62rem;color:var(--text3);margin-bottom:6px}
-.mod-desc{font-size:0.78rem;color:var(--text2);line-height:1.6}
-.mod-meta{display:flex;gap:6px;margin-top:8px}
-.mod-tag{padding:2px 8px;border-radius:3px;font-family:var(--mono);font-size:0.6rem;background:var(--bg);color:var(--text3);border:1px solid var(--border)}
+.foot { padding-block: 32px 40px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; }
+.foot p { max-width: 76ch; }
 
-/* Table */
-.tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-table{width:100%;border-collapse:collapse;font-size:0.82rem}
-th{text-align:left;padding:12px 14px;font-family:var(--mono);font-size:0.68rem;color:var(--accent);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:0.5px;background:var(--bg2)}
-td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2)}
-tr:last-child td{border-bottom:none}
-tr:hover td{background:#ffffff04}
-
-/* Code block */
-.code{background:#010409;border:1px solid var(--border);border-radius:8px;padding:20px;font-family:var(--mono);font-size:0.78rem;color:var(--text2);line-height:1.9;overflow-x:auto}
-.code .c{color:var(--text3)}.code .k{color:var(--accent)}
-
-/* Footer */
-.footer{text-align:center;padding:40px 16px;font-size:0.75rem;color:var(--text3);border-top:1px solid var(--border)}
-.footer a{color:var(--accent);text-decoration:none}
+@media (max-width: 900px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 40px; }
+  .list-head { grid-template-columns: minmax(0, 1fr); }
+  summary { grid-template-columns: minmax(0, 1fr) 20px; }
+  .nm { grid-area: 1 / 1; } .nt { grid-area: 2 / 1; } .ct { grid-area: 3 / 1; }
+  summary::after { grid-area: 1 / 2; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table, tbody { display: block; }
+  tr { display: block; padding: 14px 16px; border-top: 1px solid var(--line); }
+  details tbody tr:first-child { border-top: 0; }
+  .fix tr { padding-inline: 0; }
+  :is(details, .fix) :is(tbody th, td), .fix td:last-child { display: block; width: auto; padding: 0; border: 0; white-space: normal; }
+  td { margin-top: 2px; }
+  details td:nth-child(2)::before { content: 'Should be: '; color: var(--soft); }
+  details td:nth-child(5)::before { content: '-Fix: '; }
+  .run dl > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) { .ask input[type='search'] { width: 100%; } .ask { width: 100%; } }
 </style>
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<meta property="og:image" content="https://siteq8.github.io/PowerShield/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="about/mark.svg" width="44" height="44" alt=""><span>PowerShield</span></a>
+    <nav aria-label="Site">
+      <a href="#fix">What it changes</a>
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+      <a href="https://github.com/SiteQ8/PowerShield">GitHub</a>
+    </nav>
+  </div>
+</header>
 
-<!-- Top Bar -->
-<div class="topbar">
-    <div class="topbar-brand">PowerShield <span>v2.0</span></div>
-    <div class="topbar-links">
-        <a href="https://github.com/SiteQ8/PowerShield">Source Code</a>
-        <a href="https://github.com/SiteQ8/PowerShield/issues">Issues</a>
-        <a href="https://github.com/SiteQ8/PowerShield/discussions">Discussions</a>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>126 settings worth checking on a Windows server</h1>
+      <p>PowerShield is one script for Windows Server 2019 and 2022. It reads every setting below, says what it should be and, when you ask, changes 48 of them.</p>
+      <div class="first">
+        <a class="btn" href="https://github.com/SiteQ8/PowerShield">Get the script</a>
+        <pre><code>.\PowerShield.ps1 -Audit</code></pre>
+      </div>
     </div>
-</div>
+  </section>
 
-<div class="container">
-
-    <!-- Hero -->
-    <div class="hero">
-        <h1>PowerShield</h1>
-        <div class="hero-sub">Enterprise-grade security baseline enforcement for Windows Server. A single PowerShell script that audits, remediates, and reports on 120+ hardening controls aligned to CIS Benchmark, NIST 800-53, DISA STIG, and Microsoft Security Baselines.</div>
-        <div class="hero-tags">
-            <span class="htag">CIS Benchmark</span>
-            <span class="htag">NIST SP 800-53</span>
-            <span class="htag">DISA STIG</span>
-            <span class="htag">Microsoft Baselines</span>
-            <span class="htag">Server 2019 / 2022</span>
-            <span class="htag">12 Modules</span>
+  <section class="list" id="checks" aria-labelledby="checks-h">
+    <div class="wrap">
+      <div class="list-head">
+        <div><h2 id="checks-h">What it checks</h2><p id="count" role="status">Twelve modules. Open one to see each setting and where it is read.</p></div>
+        <div class="ask">
+          <input type="search" id="q" placeholder="SMB, UAC, RunAsPPL" aria-label="Search the settings" autocomplete="off">
+          <label><input type="checkbox" id="only"> Only what -Fix changes</label>
         </div>
-        <div class="hero-actions">
-            <a class="btn btn-primary" href="https://github.com/SiteQ8/PowerShield">View Repository</a>
-            <a class="btn btn-secondary" href="https://raw.githubusercontent.com/SiteQ8/PowerShield/main/PowerShield.ps1">Download Script</a>
-        </div>
-    </div>
-
-    <!-- Terminal Demo -->
-    <p style="max-width:740px;margin:48px auto -36px;font-size:0.78rem;line-height:1.5;color:var(--text2)"><b style="color:var(--text)">Demo data:</b> the results shown here are hardcoded samples that only show how the tool works. Every host, domain and organisation in them is fictional.</p>
-    <div class="terminal">
-        <div class="terminal-bar">
-            <div class="terminal-dot" style="background:#ff5f57"></div>
-            <div class="terminal-dot" style="background:#febc2e"></div>
-            <div class="terminal-dot" style="background:#28c840"></div>
-            <span style="margin-left:8px">Administrator: PowerShell</span>
-        </div>
-        <div class="terminal-body"><span class="ta">PS C:\PowerShield&gt;</span> <span class="tb">.\PowerShield.ps1 -Audit</span>
-
-<span class="ta">    ██████╗  ██████╗ ██╗    ██╗███████╗██████╗ ███████╗██╗  ██╗██╗███████╗██╗     ██████╗</span>
-<span class="ta">    ██████╔╝██║   ██║██║ █╗ ██║█████╗  ██████╔╝███████╗███████║██║█████╗  ██║     ██║  ██║</span>
-<span class="ta">    ╚═════╝  ╚═════╝  ╚══╝╚══╝ ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝╚═════╝</span>
-
-  <span class="ta">[INFO]</span> Mode: AUDIT ONLY
-  <span class="ta">[INFO]</span> OS: Windows Server 2022 Datacenter
-  <span class="ta">[INFO]</span> Profile: level1
-
-<span class="tb">━━━ 1. ACCOUNT POLICIES (CIS 1.1-1.2) ━━━</span>
-  <span class="tp">[PASS]</span> CIS 1.1.1 — Password history: 24 (>=24)
-  <span class="tp">[PASS]</span> CIS 1.1.4 — Min password length: 14 (>=14)
-  <span class="tp">[PASS]</span> CIS 1.1.5 — Password complexity: Enabled
-  <span class="tf">[FAIL]</span> CIS 1.2.2 — Lockout threshold: 0 (should be 1-5)
-
-<span class="tb">━━━ 6. NETWORK SECURITY (CIS 18.4) ━━━</span>
-  <span class="tf">[FAIL]</span> CIS 18.4.x — SMBv1: Enabled (critical — disable immediately)
-  <span class="tp">[PASS]</span> CIS 18.4.x — LLMNR: Disabled
-  <span class="tp">[PASS]</span> CIS 18.9.x — RDP NLA: Required
-
-<span class="tb">━━━ 10. TLS &amp; CRYPTOGRAPHY (NIST/STIG) ━━━</span>
-  <span class="tp">[PASS]</span> NIST — TLS 1.2 (Server): Enabled
-  <span class="tf">[FAIL]</span> NIST — TLS 1.0 (Server): Enabled (must disable)
-
-  <span class="tb">EXECUTIVE SUMMARY</span>
-  ─────────────────────────────────────────────
-  System:         DC01 (Windows Server 2022 Datacenter)
-  Domain:         CORP.LOCAL
-  Compliance:     <span class="ta">74.8%</span>
-  Critical Gaps:  <span class="tf">3</span>
-
-<span class="tb">═══════════════════════════════════════════════════</span>
-  PASS: 89    FAIL: 18    WARN: 12    TOTAL: 119
-  Reports: HTML, CSV, JSON exported to C:\PowerShield\Logs\
-<span class="tb">═══════════════════════════════════════════════════</span></div>
-    </div>
-
-    <!-- Stats -->
-    <div class="stats">
-        <div class="stat"><div class="stat-num">874</div><div class="stat-label">Lines of Code</div></div>
-        <div class="stat"><div class="stat-num">12</div><div class="stat-label">Modules</div></div>
-        <div class="stat"><div class="stat-num">120+</div><div class="stat-label">Security Checks</div></div>
-        <div class="stat"><div class="stat-num">4</div><div class="stat-label">Standards</div></div>
-    </div>
-
-    <!-- Modules -->
-    <div class="section">
-        <div class="section-label">Hardening Modules</div>
-        <div class="section-title">12 modules covering the complete Windows Server attack surface</div>
-        <div class="section-desc">Each module maps directly to CIS Benchmark sections, NIST 800-53 control families, and DISA STIG requirements. Modules can be executed individually or as a complete assessment.</div>
-        <div class="mod-grid">
-            <div class="mod"><div class="mod-num">01</div><div class="mod-content"><div class="mod-name">Account Policies</div><div class="mod-ref">CIS 1.1–1.2 | NIST IA</div><div class="mod-desc">Password policy enforcement (history, age, length, complexity, reversible encryption) and account lockout configuration (threshold, duration, reset counter).</div><div class="mod-meta"><span class="mod-tag">9 checks</span><span class="mod-tag">secedit</span></div></div></div>
-            <div class="mod"><div class="mod-num">02</div><div class="mod-content"><div class="mod-name">Local Policies</div><div class="mod-ref">CIS 2.2–2.3 | NIST AC, IA</div><div class="mod-desc">Administrator/Guest accounts, blank password restriction, SMB signing, SAM enumeration, NTLMv2 enforcement, UAC configuration, inactivity timeout.</div><div class="mod-meta"><span class="mod-tag">12 checks</span><span class="mod-tag">registry</span></div></div></div>
-            <div class="mod"><div class="mod-num">03</div><div class="mod-content"><div class="mod-name">Advanced Audit Policy</div><div class="mod-ref">CIS 17 | NIST AU</div><div class="mod-desc">15 advanced audit subcategories: credential validation, account management, process creation, logon/logoff events, privilege use, policy changes, system integrity.</div><div class="mod-meta"><span class="mod-tag">15 checks</span><span class="mod-tag">auditpol</span></div></div></div>
-            <div class="mod"><div class="mod-num">04</div><div class="mod-content"><div class="mod-name">Windows Firewall</div><div class="mod-ref">CIS 9 | NIST SC</div><div class="mod-desc">Domain, Private, and Public profiles: enabled state verification, default inbound action (Block), outbound action, and firewall logging configuration.</div><div class="mod-meta"><span class="mod-tag">12 checks</span><span class="mod-tag">auto-fix</span></div></div></div>
-            <div class="mod"><div class="mod-num">05</div><div class="mod-content"><div class="mod-name">Defender and Exploit Guard</div><div class="mod-ref">CIS 18.9.47 | NIST SI</div><div class="mod-desc">Real-time protection, behavior monitoring, PUA detection, IOAV scanning, cloud protection (MAPS), signature freshness, ASLR, Credential Guard (VBS).</div><div class="mod-meta"><span class="mod-tag">10 checks</span><span class="mod-tag">VBS</span></div></div></div>
-            <div class="mod"><div class="mod-num">06</div><div class="mod-content"><div class="mod-name">Network Security</div><div class="mod-ref">CIS 18.4 | NIST SC, AC</div><div class="mod-desc">SMBv1 elimination, SMB encryption, WinRM hardening, LLMNR and NetBIOS disablement, IPv6 review, Remote Desktop with Network Level Authentication.</div><div class="mod-meta"><span class="mod-tag">8 checks</span><span class="mod-tag">auto-fix</span></div></div></div>
-            <div class="mod"><div class="mod-num">07</div><div class="mod-content"><div class="mod-name">Windows Services</div><div class="mod-ref">CIS 5 | NIST CM</div><div class="mod-desc">Identification and disablement of 20 unnecessary services: IIS, FTP, SNMP, UPnP, SSDP, Xbox, WSL, mobile hotspot, media sharing, and legacy services.</div><div class="mod-meta"><span class="mod-tag">20 checks</span><span class="mod-tag">auto-fix</span></div></div></div>
-            <div class="mod"><div class="mod-num">08</div><div class="mod-content"><div class="mod-name">Registry Hardening</div><div class="mod-ref">CIS 18 | STIG</div><div class="mod-desc">14 critical registry controls: LSA Protection (RunAsPPL), WDigest credential caching, SEHOP, PowerShell script block logging, AlwaysInstallElevated, Remote Credential Guard.</div><div class="mod-meta"><span class="mod-tag">14 checks</span><span class="mod-tag">auto-fix</span></div></div></div>
-            <div class="mod"><div class="mod-num">09</div><div class="mod-content"><div class="mod-name">Event Log Configuration</div><div class="mod-ref">CIS 18.9.26 | NIST AU</div><div class="mod-desc">Event log sizing for Application, Security, System, and Setup logs. Sysmon deployment detection. PowerShell module logging verification.</div><div class="mod-meta"><span class="mod-tag">6 checks</span><span class="mod-tag">wevtutil</span></div></div></div>
-            <div class="mod"><div class="mod-num">10</div><div class="mod-content"><div class="mod-name">TLS and Cryptography</div><div class="mod-ref">NIST SC-13 | STIG</div><div class="mod-desc">Deprecation of SSL 2.0/3.0 and TLS 1.0/1.1. Enforcement of TLS 1.2/1.3. Disablement of RC4, DES, Triple DES, and NULL cipher suites via SCHANNEL registry.</div><div class="mod-meta"><span class="mod-tag">12+ checks</span><span class="mod-tag">SCHANNEL</span></div></div></div>
-            <div class="mod"><div class="mod-num">11</div><div class="mod-content"><div class="mod-name">Windows Update</div><div class="mod-ref">CIS 18.9.108 | NIST SI</div><div class="mod-desc">Automatic update policy verification, patch currency assessment (days since last hotfix), and pending reboot detection.</div><div class="mod-meta"><span class="mod-tag">3 checks</span><span class="mod-tag">WSUS</span></div></div></div>
-            <div class="mod"><div class="mod-num">12</div><div class="mod-content"><div class="mod-name">Additional Hardening</div><div class="mod-ref">NIST CM | STIG</div><div class="mod-desc">Login warning banners, AutoPlay disablement, BitLocker verification, Print Spooler review (PrintNightmare), administrative shares, Spectre/Meltdown mitigations, local administrator count.</div><div class="mod-meta"><span class="mod-tag">7 checks</span><span class="mod-tag">auto-fix</span></div></div></div>
-        </div>
-    </div>
-
-    <!-- Quick Start -->
-    <div class="section">
-        <div class="section-label">Deployment</div>
-        <div class="section-title">Quick Start</div>
-        <div class="section-desc">PowerShield requires PowerShell 5.1 or later and must be executed with Administrator privileges. No external modules or dependencies are required.</div>
-        <div class="code"><span class="c"># Clone repository</span>
-<span class="k">git clone https://github.com/SiteQ8/PowerShield.git</span>
-<span class="k">cd PowerShield</span>
-
-<span class="c"># Audit only — no system modifications</span>
-<span class="k">.\PowerShield.ps1 -Audit</span>
-
-<span class="c"># Audit with automatic remediation</span>
-<span class="k">.\PowerShield.ps1 -Fix</span>
-
-<span class="c"># Target specific modules</span>
-<span class="k">.\PowerShield.ps1 -Module Firewall,Services,TLSCrypto</span>
-
-<span class="c"># Dry run — preview all changes before applying</span>
-<span class="k">.\PowerShield.ps1 -DryRun</span>
-
-<span class="c"># CIS Level 2 profile</span>
-<span class="k">.\PowerShield.ps1 -Fix -Profile level2</span></div>
-    </div>
-
-    <!-- Standards -->
-    <div class="section">
-        <div class="section-label">Compliance</div>
-        <div class="section-title">Standards Alignment</div>
-        <div class="section-desc">Every check in PowerShield is mapped to one or more industry-recognized security standards. The tool supports multiple compliance profiles for different organizational requirements.</div>
-        <div class="tbl-wrap">
-        <table>
-            <thead><tr><th>Standard</th><th>Coverage</th><th>Scope</th></tr></thead>
+      </div>
+      <div class="mods" id="mods">
+        <details id="AccountPolicies">
+          <summary><span class="nm">Account policies</span><span class="nt">Passwords and lockout</span><span class="ct">9 checks</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-                <tr><td style="color:var(--accent);font-weight:600">CIS Benchmark for Windows Server 2019/2022</td><td>Level 1 and Level 2</td><td>Account policies, local policies, audit, firewall, services, registry, event logs, update</td></tr>
-                <tr><td style="color:var(--accent);font-weight:600">NIST SP 800-53 Revision 5</td><td>AC, AU, CM, IA, SC, SI</td><td>Access control, audit and accountability, configuration management, identification and authentication, system and communications protection, system and information integrity</td></tr>
-                <tr><td style="color:var(--accent);font-weight:600">DISA STIG</td><td>CAT I, II, III</td><td>LSA protection, WDigest, Credential Guard, SEHOP, TLS configuration, cipher suites, BitLocker, administrative shares</td></tr>
-                <tr><td style="color:var(--accent);font-weight:600">Microsoft Security Baselines</td><td>Server 2019 / 2022</td><td>Microsoft-recommended registry settings, Group Policy configurations, Windows Defender settings</td></tr>
+              <tr><th scope="row">Password history</th><td>24 or more</td><td><code>secedit, PasswordHistorySize</code></td><td>CIS 1.1.1</td><td>No</td></tr>
+              <tr><th scope="row">Maximum password age</th><td>1 to 365 days</td><td><code>secedit, MaximumPasswordAge</code></td><td>CIS 1.1.2</td><td>No</td></tr>
+              <tr><th scope="row">Minimum password age</th><td>1 day or more</td><td><code>secedit, MinimumPasswordAge</code></td><td>CIS 1.1.3</td><td>No</td></tr>
+              <tr><th scope="row">Minimum password length</th><td>14 or more</td><td><code>secedit, MinimumPasswordLength</code></td><td>CIS 1.1.4</td><td>No</td></tr>
+              <tr><th scope="row">Password complexity</th><td>On</td><td><code>secedit, PasswordComplexity</code></td><td>CIS 1.1.5</td><td>No</td></tr>
+              <tr><th scope="row">Reversible encryption of passwords</th><td>Off</td><td><code>secedit, ClearTextPassword</code></td><td>CIS 1.1.6</td><td>No</td></tr>
+              <tr><th scope="row">Lockout duration</th><td>15 minutes or more</td><td><code>secedit, LockoutDuration</code></td><td>CIS 1.2.1</td><td>No</td></tr>
+              <tr><th scope="row">Lockout threshold</th><td>1 to 5</td><td><code>secedit, LockoutBadCount</code></td><td>CIS 1.2.2</td><td>No</td></tr>
+              <tr><th scope="row">Lockout counter resets after</th><td>15 minutes or more</td><td><code>secedit, ResetLockoutCount</code></td><td>CIS 1.2.3</td><td>No</td></tr>
             </tbody>
-        </table>
-        </div>
+          </table>
+        </details>
+        <details id="LocalPolicies">
+          <summary><span class="nm">Local policies</span><span class="nt">Built in accounts, sign in, SMB signing, NTLM and UAC</span><span class="ct">12 checks</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Built in Administrator</th><td>Disabled</td><td><code>Get-LocalUser</code></td><td>CIS 2.3.1.1</td><td>No</td></tr>
+              <tr><th scope="row">Guest account</th><td>Disabled</td><td><code>Get-LocalUser</code></td><td>CIS 2.3.1.2</td><td>No</td></tr>
+              <tr><th scope="row">Blank passwords only at the console</th><td>1</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>LimitBlankPasswordUse</code></td><td>CIS 2.3.1.3</td><td>No</td></tr>
+              <tr><th scope="row">Last user name hidden at sign in</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>DontDisplayLastUserName</code></td><td>CIS 2.3.7.1</td><td>No</td></tr>
+              <tr><th scope="row">Lock after inactivity</th><td>900 seconds or less</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>InactivityTimeoutSecs</code></td><td>CIS 2.3.7.4</td><td>No</td></tr>
+              <tr><th scope="row">SMB client signing</th><td>1, required</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>LanmanWorkstation\<wbr>Parameters\<wbr>RequireSecuritySignature</code></td><td>CIS 2.3.8.1</td><td>No</td></tr>
+              <tr><th scope="row">SMB server signing</th><td>1, required</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>LanmanServer\<wbr>Parameters\<wbr>RequireSecuritySignature</code></td><td>CIS 2.3.9.1</td><td>No</td></tr>
+              <tr><th scope="row">Anonymous listing of accounts</th><td>1, blocked</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>RestrictAnonymousSAM</code></td><td>CIS 2.3.10.1</td><td>No</td></tr>
+              <tr><th scope="row">LAN Manager level</th><td>5, NTLMv2 only</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>LmCompatibilityLevel</code></td><td>CIS 2.3.11.7</td><td>No</td></tr>
+              <tr><th scope="row">UAC for the built in Administrator</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>FilterAdministratorToken</code></td><td>CIS 2.3.17.1</td><td>No</td></tr>
+              <tr><th scope="row">UAC asks before an installer runs</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>EnableInstallerDetection</code></td><td>CIS 2.3.17.3</td><td>No</td></tr>
+              <tr><th scope="row">UAC</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>EnableLUA</code></td><td>CIS 2.3.17.6</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="AuditPolicy">
+          <summary><span class="nm">Audit policy</span><span class="nt">What the Security log records</span><span class="ct">15 checks</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Credential Validation</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Security Group Management</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">User Account Management</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Process Creation</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Account Lockout</th><td>Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Logoff</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Logon</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Special Logon</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Removable Storage</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Audit Policy Change</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Authentication Policy Change</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Sensitive Privilege Use</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Security State Change</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Security System Extension</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">System Integrity</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="Firewall">
+          <summary><span class="nm">Windows Firewall</span><span class="nt">The three profiles, their defaults and their log</span><span class="ct">12 checks, 3 with a fix</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Domain profile</th><td>On</td><td><code>Get-NetFirewallProfile, Enabled</code></td><td>CIS 9</td><td>Changes it</td></tr>
+              <tr><th scope="row">Domain inbound by default</th><td>Block</td><td><code>Get-NetFirewallProfile, DefaultInboundAction</code></td><td>CIS 9</td><td>No</td></tr>
+              <tr><th scope="row">Domain outbound by default</th><td>Allow</td><td><code>Get-NetFirewallProfile, DefaultOutboundAction</code></td><td>CIS 9</td><td>No</td></tr>
+              <tr><th scope="row">Domain log of dropped packets</th><td>On</td><td><code>Get-NetFirewallProfile, LogBlocked</code></td><td>CIS 9</td><td>No</td></tr>
+              <tr><th scope="row">Private profile</th><td>On</td><td><code>Get-NetFirewallProfile, Enabled</code></td><td>CIS 9</td><td>Changes it</td></tr>
+              <tr><th scope="row">Private inbound by default</th><td>Block</td><td><code>Get-NetFirewallProfile, DefaultInboundAction</code></td><td>CIS 9</td><td>No</td></tr>
+              <tr><th scope="row">Private outbound by default</th><td>Allow</td><td><code>Get-NetFirewallProfile, DefaultOutboundAction</code></td><td>CIS 9</td><td>No</td></tr>
+              <tr><th scope="row">Private log of dropped packets</th><td>On</td><td><code>Get-NetFirewallProfile, LogBlocked</code></td><td>CIS 9</td><td>No</td></tr>
+              <tr><th scope="row">Public profile</th><td>On</td><td><code>Get-NetFirewallProfile, Enabled</code></td><td>CIS 9</td><td>Changes it</td></tr>
+              <tr><th scope="row">Public inbound by default</th><td>Block</td><td><code>Get-NetFirewallProfile, DefaultInboundAction</code></td><td>CIS 9</td><td>No</td></tr>
+              <tr><th scope="row">Public outbound by default</th><td>Allow</td><td><code>Get-NetFirewallProfile, DefaultOutboundAction</code></td><td>CIS 9</td><td>No</td></tr>
+              <tr><th scope="row">Public log of dropped packets</th><td>On</td><td><code>Get-NetFirewallProfile, LogBlocked</code></td><td>CIS 9</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="Defender">
+          <summary><span class="nm">Microsoft Defender</span><span class="nt">Protection in real time, its signatures and memory</span><span class="ct">9 checks</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Real time protection</th><td>On</td><td><code>Get-MpPreference</code></td><td>CIS 18.9.47</td><td>No</td></tr>
+              <tr><th scope="row">Behavior monitoring</th><td>On</td><td><code>Get-MpPreference</code></td><td>CIS 18.9.47</td><td>No</td></tr>
+              <tr><th scope="row">Unwanted applications</th><td>Blocked</td><td><code>Get-MpPreference, PUAProtection</code></td><td>CIS 18.9.47</td><td>No</td></tr>
+              <tr><th scope="row">Scan of downloads</th><td>On</td><td><code>Get-MpPreference, DisableIOAVProtection</code></td><td>CIS 18.9.47</td><td>No</td></tr>
+              <tr><th scope="row">Cloud protection</th><td>Advanced</td><td><code>Get-MpPreference, MAPSReporting</code></td><td>CIS 18.9.47</td><td>No</td></tr>
+              <tr><th scope="row">Sample submission</th><td>On</td><td><code>Get-MpPreference, SubmitSamplesConsent</code></td><td>CIS 18.9.47</td><td>No</td></tr>
+              <tr><th scope="row">Age of the signatures</th><td>1 day or less</td><td><code>Get-MpComputerStatus</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Address space randomisation</th><td>On</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Session Manager\<wbr>Memory Management\<wbr>MoveImages</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Virtualization based security, which Credential Guard needs</th><td>1</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>DeviceGuard\<wbr>EnableVirtualizationBasedSecurity</code></td><td>STIG</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="NetworkSecurity">
+          <summary><span class="nm">Network</span><span class="nt">SMB, name resolution, remote access</span><span class="ct">7 checks, 2 with a fix</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">SMBv1</th><td>Off</td><td><code>Get-SmbServerConfiguration</code></td><td>CIS 18.4</td><td>Changes it</td></tr>
+              <tr><th scope="row">SMB encryption</th><td>On</td><td><code>Get-SmbServerConfiguration</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">WinRM</th><td>Not running</td><td><code>Get-Service WinRM</code></td><td>CIS 18.9</td><td>No</td></tr>
+              <tr><th scope="row">LLMNR</th><td>0, off</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows NT\<wbr>DNSClient\<wbr>EnableMulticast</code></td><td>CIS 18.4</td><td>Changes it</td></tr>
+              <tr><th scope="row">NetBIOS over TCP/IP</th><td>Off on every adapter</td><td><code>Win32_NetworkAdapterConfiguration</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">IPv6</th><td>Off, or filtered like IPv4</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>Tcpip6\<wbr>Parameters\<wbr>DisabledComponents</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Remote Desktop, and NLA when it is on</th><td>Off, or NLA required</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Terminal Server</code></td><td>CIS 18.9</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="Services">
+          <summary><span class="nm">Services</span><span class="nt">Twenty services a server seldom needs</span><span class="ct">20 checks, 20 with a fix</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Computer Browser</th><td>Absent or disabled</td><td><code>Get-Service Browser</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">IIS Admin Service</th><td>Absent or disabled</td><td><code>Get-Service IISADMIN</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Infrared Monitor</th><td>Absent or disabled</td><td><code>Get-Service irmon</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Internet Connection Sharing</th><td>Absent or disabled</td><td><code>Get-Service SharedAccess</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Windows Subsystem for Linux</th><td>Absent or disabled</td><td><code>Get-Service LxssManager</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">FTP Publishing Service</th><td>Absent or disabled</td><td><code>Get-Service FTPSVC</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Remote Procedure Call Locator</th><td>Absent or disabled</td><td><code>Get-Service RpcLocator</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Routing and Remote Access</th><td>Absent or disabled</td><td><code>Get-Service RemoteAccess</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Simple TCP/IP Services</th><td>Absent or disabled</td><td><code>Get-Service simptcp</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">SNMP Service</th><td>Absent or disabled</td><td><code>Get-Service SNMP</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Special Administration Console Helper</th><td>Absent or disabled</td><td><code>Get-Service sacsvr</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">SSDP Discovery</th><td>Absent or disabled</td><td><code>Get-Service SSDPSRV</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">UPnP Device Host</th><td>Absent or disabled</td><td><code>Get-Service upnphost</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Web Management Service</th><td>Absent or disabled</td><td><code>Get-Service WMSvc</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Windows Media Player Network Sharing</th><td>Absent or disabled</td><td><code>Get-Service WMPNetworkSvc</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Windows Mobile Hotspot</th><td>Absent or disabled</td><td><code>Get-Service icssvc</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">World Wide Web Publishing</th><td>Absent or disabled</td><td><code>Get-Service W3SVC</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Xbox Accessory Management</th><td>Absent or disabled</td><td><code>Get-Service XboxGipSvc</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Xbox Live Auth Manager</th><td>Absent or disabled</td><td><code>Get-Service XblAuthManager</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Xbox Live Game Save</th><td>Absent or disabled</td><td><code>Get-Service XblGameSave</code></td><td>CIS 5</td><td>Changes it</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="RegistryHardening">
+          <summary><span class="nm">Registry</span><span class="nt">Passwords in memory, WinRM, PowerShell logging, UAC</span><span class="ct">14 checks, 14 with a fix</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Installers always run as administrator</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>Installer\<wbr>AlwaysInstallElevated</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
+              <tr><th scope="row">WinRM client, basic sign in</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Client\<wbr>AllowBasic</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
+              <tr><th scope="row">WinRM client, traffic in the clear</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Client\<wbr>AllowUnencryptedTraffic</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
+              <tr><th scope="row">WinRM service, basic sign in</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Service\<wbr>AllowBasic</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
+              <tr><th scope="row">WinRM service, traffic in the clear</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Service\<wbr>AllowUnencryptedTraffic</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
+              <tr><th scope="row">Domain firewall held on by policy</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>WindowsFirewall\<wbr>DomainProfile\<wbr>EnableFirewall</code></td><td>CIS 9.1.1</td><td>Changes it</td></tr>
+              <tr><th scope="row">LSA protection</th><td>1</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>RunAsPPL</code></td><td>STIG</td><td>Changes it</td></tr>
+              <tr><th scope="row">WDigest keeps passwords in memory</th><td>0</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>WDigest\<wbr>UseLogonCredential</code></td><td>STIG</td><td>Changes it</td></tr>
+              <tr><th scope="row">UAC prompt for administrators</th><td>2</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>ConsentPromptBehaviorAdmin</code></td><td>CIS 2.3.17.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">PowerShell script block logging</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>PowerShell\<wbr>ScriptBlockLogging\<wbr>EnableScriptBlockLogging</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
+              <tr><th scope="row">PowerShell transcripts</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>PowerShell\<wbr>Transcription\<wbr>EnableTranscripting</code></td><td>NIST</td><td>Changes it</td></tr>
+              <tr><th scope="row">Remote Credential Guard</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>CredentialsDelegation\<wbr>AllowProtectedCreds</code></td><td>CIS 18.8</td><td>Changes it</td></tr>
+              <tr><th scope="row">Exception chain validation (SEHOP) switched off</th><td>0</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Session Manager\<wbr>kernel\<wbr>DisableExceptionChainValidation</code></td><td>STIG</td><td>Changes it</td></tr>
+              <tr><th scope="row">Automatic sign in</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows NT\<wbr>CurrentVersion\<wbr>Winlogon\<wbr>AutoAdminLogon</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="EventLogs">
+          <summary><span class="nm">Event logs</span><span class="nt">Room for the logs, Sysmon and module logging</span><span class="ct">6 checks, 4 with a fix</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Application log</th><td>32,768 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.9.26</td><td>Changes it</td></tr>
+              <tr><th scope="row">Security log</th><td>196,608 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.9.26</td><td>Changes it</td></tr>
+              <tr><th scope="row">System log</th><td>32,768 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.9.26</td><td>Changes it</td></tr>
+              <tr><th scope="row">Setup log</th><td>32,768 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.9.26</td><td>Changes it</td></tr>
+              <tr><th scope="row">Sysmon</th><td>Running</td><td><code>Get-Service Sysmon*</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">PowerShell module logging</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>PowerShell\<wbr>ModuleLogging\<wbr>EnableModuleLogging</code></td><td>CIS 18.9</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="TLSCrypto">
+          <summary><span class="nm">TLS and ciphers</span><span class="nt">What the server still accepts from old clients</span><span class="ct">12 checks, 4 with a fix</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">SSL 2.0 for servers</th><td>Off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Protocols\<wbr>SSL 2.0\<wbr>Server\<wbr>Enabled</code></td><td>NIST</td><td>Changes it</td></tr>
+              <tr><th scope="row">SSL 3.0 for servers</th><td>Off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Protocols\<wbr>SSL 3.0\<wbr>Server\<wbr>Enabled</code></td><td>NIST</td><td>Changes it</td></tr>
+              <tr><th scope="row">TLS 1.0 for servers</th><td>Off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Protocols\<wbr>TLS 1.0\<wbr>Server\<wbr>Enabled</code></td><td>NIST</td><td>Changes it</td></tr>
+              <tr><th scope="row">TLS 1.1 for servers</th><td>Off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Protocols\<wbr>TLS 1.1\<wbr>Server\<wbr>Enabled</code></td><td>NIST</td><td>Changes it</td></tr>
+              <tr><th scope="row">TLS 1.2 for servers</th><td>On</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Protocols\<wbr>TLS 1.2\<wbr>Server\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">TLS 1.3 for servers</th><td>On</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Protocols\<wbr>TLS 1.3\<wbr>Server\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Cipher RC4 128/128</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>RC4 128/128\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Cipher RC4 56/128</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>RC4 56/128\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Cipher RC4 40/128</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>RC4 40/128\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Cipher DES 56/56</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>DES 56/56\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Cipher Triple DES 168</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>Triple DES 168\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Cipher NULL</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>NULL\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="WindowsUpdate">
+          <summary><span class="nm">Windows Update</span><span class="nt">Whether updates arrive and are finished</span><span class="ct">3 checks</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Automatic updates</th><td>Not switched off</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WindowsUpdate\<wbr>AU\<wbr>NoAutoUpdate</code></td><td>CIS 18.9.108</td><td>No</td></tr>
+              <tr><th scope="row">Last update installed</th><td>30 days ago or less</td><td><code>Get-HotFix</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Restart to finish an update</th><td>None waiting</td><td><code>Component Based Servicing</code></td><td>NIST</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details id="AdditionalHardening">
+          <summary><span class="nm">Other settings</span><span class="nt">Sign in notice, AutoPlay, BitLocker, printing</span><span class="ct">7 checks, 1 with a fix</span></summary>
+          <table>
+            <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Notice before sign in</th><td>Set</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>LegalNoticeCaption, LegalNoticeText</code></td><td>CIS 2.3.7.5</td><td>Changes it</td></tr>
+              <tr><th scope="row">AutoPlay</th><td>255, off for every drive</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>Explorer\<wbr>NoDriveTypeAutoRun</code></td><td>CIS 18.9</td><td>No</td></tr>
+              <tr><th scope="row">BitLocker on the system drive</th><td>On</td><td><code>Get-BitLockerVolume</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Print Spooler</th><td>Not running</td><td><code>Get-Service Spooler</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Administrative shares</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>LanmanServer\<wbr>Parameters\<wbr>AutoShareServer</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Processor flaws (Spectre, Meltdown)</th><td>Set</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Session Manager\<wbr>Memory Management\<wbr>FeatureSettingsOverride</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Members of Administrators</th><td>2 or fewer</td><td><code>Get-LocalGroupMember</code></td><td>NIST</td><td>No</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+      <p class="none" id="none" hidden>No setting matches. Try another word.</p>
     </div>
+  </section>
 
-    <!-- Reports -->
-    <div class="section">
-        <div class="section-label">Reporting</div>
-        <div class="section-title">Multi-format compliance reporting</div>
-        <div class="section-desc">PowerShield generates three report formats with every execution. All reports include system metadata, compliance scoring, and detailed per-check results for audit evidence and remediation tracking.</div>
-        <div class="mod-grid" style="grid-template-columns:repeat(3,1fr)">
-            <div class="mod" style="flex-direction:column;text-align:center;padding:24px">
-                <div style="font-family:var(--mono);font-size:1.2rem;font-weight:700;color:var(--accent);margin-bottom:8px">HTML</div>
-                <div style="font-size:0.82rem;color:var(--text2)">Visual report with color-coded results, compliance score, system information, and executive summary. Suitable for management review.</div>
-            </div>
-            <div class="mod" style="flex-direction:column;text-align:center;padding:24px">
-                <div style="font-family:var(--mono);font-size:1.2rem;font-weight:700;color:var(--accent);margin-bottom:8px">CSV</div>
-                <div style="font-size:0.82rem;color:var(--text2)">Structured data export for integration with GRC platforms, SIEM systems, and spreadsheet-based compliance tracking workflows.</div>
-            </div>
-            <div class="mod" style="flex-direction:column;text-align:center;padding:24px">
-                <div style="font-family:var(--mono);font-size:1.2rem;font-weight:700;color:var(--accent);margin-bottom:8px">JSON</div>
-                <div style="font-size:0.82rem;color:var(--text2)">Machine-readable output with full metadata, summary statistics, and individual results for API integration and automated pipelines.</div>
-            </div>
-        </div>
+  <section class="fix" id="fix" aria-labelledby="fix-h">
+    <div class="wrap">
+      <h2 id="fix-h">What it changes with -Fix</h2>
+      <p>Run an audit, then a dry run, which marks every finding that -Fix would change. Then fix one module at a time.</p>
+      <table>
+        <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Think of this first</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Services</th><td>Stops and disables those that are running from the list of twenty</td><td>The list holds IIS, FTP, SNMP and Routing and Remote Access. Leave the module out on a server that offers one of them.</td></tr>
+          <tr><th scope="row">TLS and ciphers</th><td>Turns off SSL 2.0, SSL 3.0, TLS 1.0 and TLS 1.1 for servers</td><td>Old clients can no longer connect. It takes effect after a restart.</td></tr>
+          <tr><th scope="row">Network</th><td>Turns off SMBv1 and LLMNR</td><td>Old scanners, printers and storage boxes may still speak SMBv1.</td></tr>
+          <tr><th scope="row">Registry</th><td>Writes the fourteen values of the module, among them LSA protection and PowerShell logging</td><td>LSA protection keeps out password filters and smart card drivers that are not signed for it.</td></tr>
+          <tr><th scope="row">Event logs</th><td>Gives four logs more room</td><td>The Security log grows to 192 MB.</td></tr>
+          <tr><th scope="row">Firewall</th><td>Turns on a profile that is off</td><td>Traffic that no rule allows is dropped from that moment.</td></tr>
+          <tr><th scope="row">Sign in notice</th><td>Writes a short notice where there is none</td><td>Replace it with the words your organisation approved.</td></tr>
+        </tbody>
+      </table>
+      <p>Each change is written to a CSV file with the value the setting had before, so that it can be put back by hand. Take a snapshot of the server first all the same.</p>
     </div>
+  </section>
 
-</div>
+  <section class="run" id="run" aria-labelledby="run-h">
+    <div class="wrap">
+      <h2 id="run-h">Run it</h2>
+      <p>Windows PowerShell 5.1 or newer, as administrator. Nothing to install. The results go to C:\PowerShield\Logs as HTML, CSV and JSON.</p>
+      <dl>
+        <div><dt>git clone https://github.com/SiteQ8/PowerShield.git</dt><dd>Read the script before you run it as administrator</dd></div>
+        <div><dt>.\PowerShield.ps1 -Audit</dt><dd>Report only, which is also what happens when no mode is given</dd></div>
+        <div><dt>.\PowerShield.ps1 -DryRun</dt><dd>Report, and say what -Fix would change</dd></div>
+        <div><dt>.\PowerShield.ps1 -Fix -Module Firewall,EventLogs</dt><dd>Change these two modules</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
 
-<!-- Footer -->
-<div class="footer">
-    <p>PowerShield v2.0 — Windows Server Hardening Framework</p>
-    <p>MIT License &nbsp;|&nbsp; <a href="https://github.com/SiteQ8/PowerShield">GitHub Repository</a> &nbsp;|&nbsp; <a href="https://github.com/SiteQ8">@SiteQ8</a> — Ali AlEnezi</p>
-    <p style="margin-top:6px">CIS Benchmark &middot; NIST SP 800-53 &middot; DISA STIG &middot; Microsoft Security Baselines</p>
-</div>
+<footer class="foot">
+  <div class="wrap">
+    <p>Use PowerShield only on servers you own or have written permission to test. A result is not a certificate of compliance.</p>
+    <p>MIT licence</p>
+  </div>
+</footer>
+
+<script>
+// Searches the settings and keeps those that -Fix changes. A module opens when something in it matches.
+(function () {
+  'use strict';
+  var q = document.getElementById('q'), only = document.getElementById('only'), mods = [].slice.call(document.querySelectorAll('#mods details'));
+  var count = document.getElementById('count'), first = count.textContent;
+  mods.forEach(function (d) { [].forEach.call(d.querySelectorAll('tbody tr'), function (r) { if (r.lastElementChild.textContent !== 'No') r.className = 'fx'; }); });
+  function sift() {
+    var w = q.value.trim().toLowerCase(), asked = w || only.checked, n = 0;
+    mods.forEach(function (d) {
+      var whole = w && d.querySelector('.nm').textContent.toLowerCase().indexOf(w) >= 0, k = 0;
+      [].forEach.call(d.querySelectorAll('tbody tr'), function (r) {
+        var yes = (!w || whole || r.textContent.toLowerCase().indexOf(w) >= 0) && (!only.checked || r.className === 'fx');
+        r.hidden = !yes; if (yes) k++;
+      });
+      d.hidden = !k; d.open = !!(asked && k); n += k;
+    });
+    count.textContent = asked ? n + (n === 1 ? ' setting' : ' settings') + (only.checked ? ' that -Fix changes' : '') : first;
+    document.getElementById('none').hidden = n > 0;
+  }
+  q.addEventListener('input', sift);
+  only.addEventListener('change', sift);
+})();
+</script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">PowerShield عمل مستقل لعلي العنزي ولا يمثل Microsoft ولا مركز أمن الإنترنت (CIS)، ولا يستخدم إلا على خوادم تملكها أو معك إذن مكتوب بفحصها، وخيار Fix يغير إعدادات الخادم ولا تراجع عنه، فجربه على خادم اختبار أولا.</span><span data-l="en" lang="en" dir="ltr">PowerShield is independent work by Ali AlEnezi and represents neither Microsoft nor the Center for Internet Security. Use it only on servers you own or have written permission to test. The Fix option changes the server and has no undo, so try it on a test server first.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at=".first" hidden><h2><span data-l="ar" lang="ar" dir="rtl">البداية</span><span data-l="en" lang="en" dir="ltr">Where to start</span></h2><p><span data-l="ar" lang="ar" dir="rtl">خذ البرنامج وابدأ بالفحص وحده، فهو يقرأ ولا يغير شيئا.</span><span data-l="en" lang="en" dir="ltr">Take the script and begin with an audit. It reads and changes nothing.</span></p></div>
+      <div class="sq-step" data-at="#mods" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأقسام الاثنا عشر</span><span data-l="en" lang="en" dir="ltr">The twelve modules</span></h2><p><span data-l="ar" lang="ar" dir="rtl">افتح أي قسم لترى إعداداته، والقيمة المطلوبة لكل منها، والمكان الذي تقرأ منه.</span><span data-l="en" lang="en" dir="ltr">Open a module to see its settings, the value each should have and where it is read.</span></p></div>
+      <div class="sq-step" data-at=".ask" hidden><h2><span data-l="ar" lang="ar" dir="rtl">البحث</span><span data-l="en" lang="en" dir="ltr">Search</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ابحث باسم الإعداد أو باسمه في سجل النظام، أو اعرض ما تغيره الأداة فقط.</span><span data-l="en" lang="en" dir="ltr">Look for a setting by its name or its registry value, or keep only what the script changes.</span></p></div>
+      <div class="sq-step" data-at="#fix table" hidden><h2><span data-l="ar" lang="ar" dir="rtl">ما يتغير</span><span data-l="en" lang="en" dir="ltr">What changes</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ما يفعله خيار Fix في كل جزء، وما قد يتوقف بسببه.</span><span data-l="en" lang="en" dir="ltr">What Fix does in each part and what may stop working because of it.</span></p></div>
+      <div class="sq-step" data-at="#run dl" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التشغيل</span><span data-l="en" lang="en" dir="ltr">Running it</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الأوامر بترتيبها: الفحص، ثم التجربة بلا تغيير، ثم علاج قسم بعد قسم.</span><span data-l="en" lang="en" dir="ltr">The commands in their order: audit, dry run, then one module at a time.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="powershield-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>

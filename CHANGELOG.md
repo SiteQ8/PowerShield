@@ -1,34 +1,30 @@
 # Changelog
 
-## [2.0.0] - 2026-03-09
+## 2.1.0, 2026-12-22
 
-### Added
-- 12 hardening modules (874 lines PowerShell)
-- 120+ security checks aligned to CIS Benchmark, NIST 800-53, DISA STIG, and Microsoft Security Baselines
-- HTML, CSV, and JSON report generation
-- Executive summary with critical findings identification
-- Compliance scoring with percentage-based assessment
-- Auto-backup system for all configuration changes
-- Module-level execution support (-Module parameter)
-- CIS Level 1, Level 2, and STIG profile support
-- Dry-run mode for change preview
-- GUI documentation page (docs/index.html)
-- Enterprise-grade landing page with module reference
-- Professional SVG banner
-- Community files (LICENSE, SECURITY, CONTRIBUTING, CHANGELOG)
-- GitHub Actions CI with PSScriptAnalyzer
-- Issue templates for bug reports and new check requests
+**If you ran an earlier version with `-Fix`, compare the server with a backup.** It called
+`New-Item -Force` on registry keys that already existed, and that deletes what a key
+holds. One of them was `Control\Lsa`.
 
-### Modules
-- Account Policies (CIS 1.1-1.2) — 9 checks
-- Local Policies (CIS 2.2-2.3) — 12 checks
-- Advanced Audit Policy (CIS 17) — 15 checks
-- Windows Firewall (CIS 9) — 12 checks
-- Defender and Exploit Guard (CIS 18.9.47) — 10 checks
-- Network Security (CIS 18.4) — 8 checks
-- Windows Services (CIS 5) — 20 checks
-- Registry Hardening (CIS 18) — 14 checks
-- Event Log Configuration (CIS 18.9.26) — 6 checks
-- TLS and Cryptography (NIST/STIG) — 12+ checks
-- Windows Update (CIS 18.9.108) — 3 checks
-- Additional Hardening (NIST/STIG) — 7 checks
+- Registry values are written without touching the rest of their key.
+- The file is plain ASCII, so Windows PowerShell 5.1 can read it. Its long dashes used to
+  end a string in the middle of the line.
+- A setting that is missing is reported as missing. It used to take the value of the check
+  before it.
+- The CSV and JSON reports are written. Their functions stood after the line that called
+  them.
+- Every change is recorded with the value it replaced. The copies that the README promised
+  were never made.
+- `-DryRun` says which findings `-Fix` would change.
+- TLS 1.0 and 1.1 count as on when nothing is set, which is how Windows Server 2019 and
+  2022 behave.
+- The firewall is read as it is in force, logon auditing and ciphers with a slash in their
+  name are found, and the modules run in their order.
+- The compliance matrix is gone, because its STIG numbers had no source.
+- The report and the project page were laid out again.
+
+## 2.0.0, 2026-03-09
+
+- Twelve modules, from account policies to TLS.
+- `-Audit`, `-DryRun`, `-Fix`, `-Module` and `-Profile`.
+- An HTML report and a score.

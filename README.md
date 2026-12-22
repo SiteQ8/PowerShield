@@ -1,229 +1,152 @@
-<div align="center">
+<!-- logo -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="PowerShield">
+  </picture>
+</p>
+<!-- /logo -->
 
-<img src="docs/screenshots/banner.svg" width="100%" alt="PowerShield"/>
+# PowerShield
 
-<br>
+PowerShield checks how a Windows server is set and, when you ask, tightens it. It is one
+PowerShell script for Windows Server 2019 and 2022. It makes 126 checks in twelve
+modules, most of them from the CIS Benchmark, and writes the results as HTML, CSV and
+JSON. For 48 of the checks it can also make the change.
 
-[![Version](https://img.shields.io/badge/version-2.0-0078d4?style=flat-square)]()
-[![License](https://img.shields.io/badge/license-MIT-0078d4?style=flat-square)](LICENSE)
-[![Windows Server](https://img.shields.io/badge/Server-2019%20|%202022-0078d4?style=flat-square)]()
-[![CIS](https://img.shields.io/badge/CIS-aligned-0078d4?style=flat-square)]()
-[![NIST](https://img.shields.io/badge/NIST_800--53-aligned-0078d4?style=flat-square)]()
-[![DISA STIG](https://img.shields.io/badge/DISA_STIG-aligned-0078d4?style=flat-square)]()
-[![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-0078d4?style=flat-square&logo=powershell&logoColor=white)]()
+**Look up every setting, its value and where it is read:
+https://siteq8.github.io/PowerShield/**
 
-**Enterprise-grade security baseline enforcement for Windows Server.**
+## Run it
 
-[Documentation](#deployment) · [Modules](#hardening-modules) · [Standards](#compliance-alignment) · [Reporting](#reporting) · [Contributing](#contributing)
-
-</div>
-
----
-
-## Overview
-
-PowerShield is an open-source PowerShell hardening framework for Windows Server 2019 and 2022. It performs **120+ security checks** across **12 modules**, aligned to CIS Benchmark, NIST SP 800-53, DISA STIG, and Microsoft Security Baselines.
-
-The tool operates in three modes: **audit** (read-only assessment), **fix** (automated remediation with pre-change backups), and **dry-run** (change preview). All findings are exported as HTML, CSV, and JSON reports with compliance scoring and executive summaries.
-
-### Design Principles
-
-- **Zero dependencies**: Pure PowerShell 5.1+. No external modules, agents, or frameworks.
-- **Non-destructive by default**: Audit mode makes no system changes. Every remediation is backed up.
-- **Standards-mapped**: Every check references a specific CIS, NIST, or STIG control identifier.
-- **Enterprise reporting**: HTML for management, CSV for GRC platforms, JSON for automation pipelines.
-- **Modular execution**: Run the full assessment or target individual modules.
-
----
-
-## Deployment
-
-### Prerequisites
-
-- Windows Server 2019 or 2022
-- PowerShell 5.1 or later
-- Administrator privileges
-- No external module dependencies
-
-### Installation
+In Windows PowerShell 5.1 or newer, as administrator:
 
 ```powershell
 git clone https://github.com/SiteQ8/PowerShield.git
 cd PowerShield
+
+.\PowerShield.ps1 -Audit                            # report, change nothing
+.\PowerShield.ps1 -DryRun                           # report, and mark what -Fix would change
+.\PowerShield.ps1 -Fix -Module Firewall,EventLogs   # change these two modules
 ```
 
-### Execution
+| Parameter | What it does |
+| --- | --- |
+| `-Audit` | Reports only. This is what runs when no mode is given |
+| `-DryRun` | Reports, and says after each finding whether `-Fix` would change it |
+| `-Fix` | Reports and changes what can be changed |
+| `-Module LIST` | Runs only these modules, separated by commas |
+| `-Profile NAME` | A label for the report: `level1`, `level2` or `stig`. The checks stay the same |
+| `-Version`, `-Help` | |
 
-```powershell
-# Audit only — read-only assessment, no system modifications
-.\PowerShield.ps1 -Audit
-
-# Audit with automatic remediation
-.\PowerShield.ps1 -Fix
-
-# Preview all changes before applying
-.\PowerShield.ps1 -DryRun
-
-# Target specific modules
-.\PowerShield.ps1 -Module Firewall,Services,TLSCrypto
-
-# Apply CIS Level 2 profile
-.\PowerShield.ps1 -Fix -Profile level2
-```
-
-### Parameters
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `-Audit` | Switch | Read-only assessment. No system changes. Default mode. |
-| `-Fix` | Switch | Assess and apply remediation. Backs up configs before changes. |
-| `-DryRun` | Switch | Preview all changes without applying them. |
-| `-Profile` | String | Compliance profile: `level1`, `level2`, `stig`. Default: `level1`. |
-| `-Module` | String[] | Run specific modules by name (comma-separated). |
-| `-Report` | Switch | Generate HTML report (generated automatically by default). |
-| `-Version` | Switch | Display version number. |
-| `-Help` | Switch | Display usage information. |
-
----
-
-## Hardening Modules
-
-| Module | CIS Reference | NIST Family | Checks | Description |
-|--------|---------------|-------------|--------|-------------|
-| **Account Policies** | 1.1-1.2 | IA | 9 | Password policy (history, age, length, complexity, reversible encryption) and account lockout (threshold, duration, reset counter) |
-| **Local Policies** | 2.2-2.3 | AC, IA | 12 | Administrator/Guest accounts, blank password restriction, SMB signing, SAM enumeration, NTLMv2 enforcement, UAC, inactivity timeout |
-| **Advanced Audit Policy** | 17 | AU | 15 | 15 subcategories: credential validation, account management, process creation, logon/logoff, privilege use, policy change, system integrity |
-| **Windows Firewall** | 9 | SC | 12 | Domain/Private/Public profiles: enabled state, default inbound action, outbound action, logging |
-| **Defender and Exploit Guard** | 18.9.47 | SI | 10 | Real-time protection, behavior monitoring, PUA, IOAV, MAPS, signature freshness, ASLR, Credential Guard |
-| **Network Security** | 18.4 | SC, AC | 8 | SMBv1 elimination, SMB encryption, WinRM, LLMNR, NetBIOS, IPv6, RDP with NLA |
-| **Windows Services** | 5 | CM | 20 | 20 unnecessary services: IIS, FTP, SNMP, UPnP, SSDP, Xbox, WSL, mobile hotspot, media sharing |
-| **Registry Hardening** | 18 | CM | 14 | LSA Protection, WDigest, SEHOP, PowerShell logging, AlwaysInstallElevated, Remote Credential Guard |
-| **Event Log Configuration** | 18.9.26 | AU | 6 | Application/Security/System/Setup log sizing, Sysmon detection, PowerShell module logging |
-| **TLS and Cryptography** |: | SC-13 | 12+ | SSL 2.0/3.0 and TLS 1.0/1.1 deprecation, TLS 1.2/1.3 enforcement, weak cipher elimination |
-| **Windows Update** | 18.9.108 | SI | 3 | Automatic update policy, patch currency, pending reboot detection |
-| **Additional Hardening** |: | CM | 7 | Login banners, AutoPlay, BitLocker, Print Spooler, admin shares, Spectre/Meltdown, local admin count |
-
----
-
-## Compliance Alignment
-
-| Standard | Coverage | Application |
-|----------|----------|-------------|
-| **CIS Benchmark for Windows Server 2019/2022** | Level 1 + Level 2 | Account policies, local policies, audit configuration, firewall, services, registry, event logs, update policy |
-| **NIST SP 800-53 Revision 5** | AC, AU, CM, IA, SC, SI | Access control, audit and accountability, configuration management, identification and authentication, system protection, information integrity |
-| **DISA STIG** | CAT I, II, III | LSA protection, WDigest, Credential Guard, SEHOP, TLS configuration, cipher suites, BitLocker, administrative shares |
-| **Microsoft Security Baselines** | Server 2019 / 2022 | Microsoft-recommended registry settings, Group Policy configurations, Windows Defender policies |
-
----
-
-## Reporting
-
-PowerShield generates three report formats with every execution:
-
-| Format | Location | Purpose |
-|--------|----------|---------|
-| **HTML** | `C:\PowerShield\Logs\` | Visual report with color-coded findings, compliance score, and executive summary. Suitable for management and audit review. |
-| **CSV** | `C:\PowerShield\Logs\` | Structured tabular export for GRC platforms, SIEM integration, and spreadsheet-based tracking. |
-| **JSON** | `C:\PowerShield\Logs\` | Machine-readable output with full system metadata, summary statistics, and per-check results for API integration and CI/CD pipelines. |
-
-Configuration backups are stored in `C:\PowerShield\Backups\` with timestamps, enabling rollback of any remediated setting.
-
----
-
-## Output Format
+Each line has the result, where the check comes from and what was found:
 
 ```
-  [PASS] CIS 1.1.5 — Password complexity: Enabled
-  [FAIL] CIS 18.4.x — SMBv1: Enabled (critical — disable immediately)
-  [WARN] NIST — Sysmon: Not detected (recommended for advanced logging)
-
-  EXECUTIVE SUMMARY
-  ─────────────────────────────────────────────
-  System:         DC01 (Windows Server 2022 Datacenter)
-  Domain:         CORP.LOCAL
-  Compliance:     74.8%
-  Critical Gaps:  3
-
-═══════════════════════════════════════════════════
-  PowerShield Hardening Summary
-═══════════════════════════════════════════════════
-  PASS:  89     FAIL:  18     WARN:  12     TOTAL: 119
-  Score: 74.8% — Needs improvement
-
-  Log:    C:\PowerShield\Logs\PowerShield-20260309-143022.log
-  Report: C:\PowerShield\Logs\PowerShield-Report-20260309-143022.html
-  Backup: C:\PowerShield\Backups\20260309-143022
-═══════════════════════════════════════════════════
+4. Windows Firewall, CIS 9
+  [PASS] CIS 9.x: Domain profile: on
+  [WARN] CIS 9.x: Domain log of dropped packets: off
+6. Network, CIS 18.4
+  [FAIL] CIS 18.4.x: SMBv1: on (critical)
+  [INFO]      -Fix would change this
 ```
 
----
+The log, the HTML report and the same results as CSV and JSON go to
+`C:\PowerShield\Logs`. With `-Fix` there is one file more, which lists every change with
+the value the setting had before.
 
-## Architecture
+## What it checks
 
-```
-PowerShield.ps1
-├── Parameter validation and initialization
-├── Banner display and environment detection
-├── Module execution (sequential or targeted)
-│   ├── Module 01: Account Policies        (secedit export)
-│   ├── Module 02: Local Policies          (registry queries)
-│   ├── Module 03: Advanced Audit Policy   (auditpol queries)
-│   ├── Module 04: Windows Firewall        (Get-NetFirewallProfile)
-│   ├── Module 05: Defender / Exploit Guard (Get-MpPreference)
-│   ├── Module 06: Network Security        (Get-SmbServerConfiguration)
-│   ├── Module 07: Windows Services        (Get-Service)
-│   ├── Module 08: Registry Hardening      (Get-ItemProperty)
-│   ├── Module 09: Event Log Configuration (Get-WinEvent)
-│   ├── Module 10: TLS / Cryptography      (SCHANNEL registry)
-│   ├── Module 11: Windows Update          (Get-HotFix)
-│   └── Module 12: Additional Hardening    (mixed)
-├── Report generation (HTML, CSV, JSON)
-├── Executive summary with critical findings
-└── Compliance scoring and summary output
-```
+| Module | Checks | With a fix | What it looks at |
+| --- | --- | --- | --- |
+| `AccountPolicies` | 9 | | Password history, age, length and complexity, and lockout |
+| `LocalPolicies` | 12 | | Built in accounts, sign in, SMB signing, NTLM, UAC |
+| `AuditPolicy` | 15 | | What the Security log records |
+| `Firewall` | 12 | 3 | The three profiles, their defaults and their log |
+| `Defender` | 9 | | Protection in real time, signatures, address randomisation, virtualization based security |
+| `NetworkSecurity` | 7 | 2 | SMBv1 and SMB encryption, WinRM, LLMNR, NetBIOS, IPv6, Remote Desktop |
+| `Services` | 20 | 20 | Services a server seldom needs |
+| `RegistryHardening` | 14 | 14 | LSA protection, WDigest, WinRM, PowerShell logging, UAC, automatic sign in |
+| `EventLogs` | 6 | 4 | Size of four logs, Sysmon, PowerShell module logging |
+| `TLSCrypto` | 12 | 4 | SSL and TLS versions, weak ciphers |
+| `WindowsUpdate` | 3 | | Automatic updates, last update, waiting restart |
+| `AdditionalHardening` | 7 | 1 | Sign in notice, AutoPlay, BitLocker, Print Spooler, shares, administrators |
 
----
+Most checks carry the section of the CIS Benchmark they come from. Those marked NIST or
+STIG are common practice from those sources and carry no number. Section numbers move
+between editions of the benchmark, so match them with the edition you are assessed
+against.
 
-## Disclaimer
+## What -Fix changes
 
-PowerShield modifies Windows registry and system settings when executed with the `-Fix` parameter. Organizations should:
+| Part | What it does | Think of this first |
+| --- | --- | --- |
+| Services | Stops and disables those that are running | The list holds IIS, FTP, SNMP and Routing and Remote Access. Leave the module out on a server that offers one of them |
+| TLS | Turns off SSL 2.0, SSL 3.0, TLS 1.0 and TLS 1.1 for servers | Old clients can no longer connect. It takes effect after a restart |
+| Network | Turns off SMBv1 and LLMNR | Old scanners, printers and storage boxes may still speak SMBv1 |
+| Registry | Writes the fourteen values of the module | LSA protection keeps out password filters and smart card drivers that are not signed for it |
+| Event logs | Gives four logs more room | The Security log grows to 192 MB |
+| Firewall | Turns on a profile that is off | Traffic that no rule allows is dropped from that moment |
+| Sign in notice | Writes a short one where there is none | Replace it with the words your organisation approved |
 
-1. Perform initial assessments with `-Audit` mode in production environments
-2. Validate remediation impact with `-DryRun` before applying changes
-3. Test all remediations in a non-production environment
-4. Verify backups in `C:\PowerShield\Backups\` before and after execution
-5. Maintain documented change management procedures
+There is no undo. The file of changes tells you what to put back by hand, so take a
+snapshot of the server first and try it on a test server before a live one.
 
-This tool is provided as-is under the MIT License. The authors assume no responsibility for system disruption caused by hardening operations.
+## Limits
 
----
+- The audit policy is read from the output of `auditpol` in English. On a server in
+  another language that module reports every line as not set.
+- On a domain controller the built in accounts are skipped, because there are no local
+  ones.
+- Settings that a group policy holds come back at the next refresh. Change them there.
+- A high score is not a certificate of compliance.
 
-## Contributing
+Use it only on servers you own or have written permission to test.
 
-Contributions are accepted for:
+To add a check, see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see
+[SECURITY.md](SECURITY.md).
 
-- Additional CIS, NIST, or STIG control implementations
-- Pester test framework integration
-- Support for Windows Server 2025
-- PowerShell Gallery packaging
-- Module-level documentation
+<!-- about -->
+## The author and the book
 
-Refer to [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards and submission guidelines.
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
----
+PowerShield is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-## Demo data
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When Microsoft changes a default in a new release the index is corrected first, and the value is then corrected wherever the chapters quote it. It adds:
 
-Demo data: the terminal output on the project page and the sample results in this README are hardcoded samples that only show how the tool works. Every host, domain and organisation in them is fictional.
+- An index of 126 Windows Server settings, each with the value it should have and where to read it (chapter 5, Principles of Security Engineering and Risk)
+- What a server keeps of its passwords in memory, and the three settings that stop it (chapter 6, Identity, Access and National Digital Identity)
+- The events a server has to record for an analyst to have a trail to follow (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+
+The [About page](https://siteq8.github.io/PowerShield/about/) shows where each of these lands in the book.
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+&rlm;PowerShield أداة لمدير الخوادم تقرأ 126 إعدادا في خادم Windows وتبين القيمة التي ينبغي أن يكون عليها كل إعداد، ثم تغير 48 منها إذا طلبت ذلك.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين تغير Microsoft إعدادا افتراضيا في إصدار جديد من الخادم يعدل الفهرس أولا، ثم تصحح القيمة في الجدول المقابل من الفصل.
+
+- ما يبقى من كلمات المرور في ذاكرة الخادم، والإعدادات الثلاثة التي تمنعه (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
+- فهرس من 126 إعدادا في Windows Server، لكل إعداد قيمته المطلوبة ومكان قراءته (الفصل 8، أمن الأنظمة ونقاط النهاية)
+- الأحداث التي يجب أن يسجلها الخادم حتى يجد المحلل أثرا يتبعه (الفصل 14، مراقبة الأمن والعمليات الأمنية)
+
+في [صفحة عن الأداة](https://siteq8.github.io/PowerShield/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 
-MIT License, see [LICENSE](LICENSE) for details.
-
----
-
-<div align="center">
-  <sub>PowerShield, Enterprise Windows Server Hardening Framework</sub><br>
-  <sub><a href="https://github.com/SiteQ8">@SiteQ8</a>, Ali AlEnezi</sub><br>
-  <sub>CIS Benchmark &middot; NIST SP 800-53 &middot; DISA STIG &middot; Microsoft Security Baselines</sub>
-</div>
+MIT. See [LICENSE](LICENSE).
