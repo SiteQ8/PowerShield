@@ -183,13 +183,13 @@ function Invoke-LocalPolicies {
     $lsa = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'
     $system = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
 
-    # the built in accounts are found by the end of their SID, because both may have been renamed. A domain controller
+    # the built-in accounts are found by the end of their SID, because both may have been renamed. A domain controller
     # has none of its own
     $accounts = if ((Get-CimInstance Win32_OperatingSystem).ProductType -ne 2) { Get-LocalUser }
     $admin = $accounts | Where-Object { $_.SID.Value -like 'S-1-5-*-500' } | Select-Object -First 1
-    if (-not $admin) { Log-Skip 'Practice: Built in Administrator: not on this server' }
-    elseif (-not $admin.Enabled) { Log-Pass 'Practice: Built in Administrator: disabled' }
-    else { Log-Warn 'Practice: Built in Administrator: enabled' }
+    if (-not $admin) { Log-Skip 'Practice: Built-in Administrator: not on this server' }
+    elseif (-not $admin.Enabled) { Log-Pass 'Practice: Built-in Administrator: disabled' }
+    else { Log-Warn 'Practice: Built-in Administrator: enabled' }
 
     $guest = $accounts | Where-Object { $_.SID.Value -like 'S-1-5-*-501' } | Select-Object -First 1
     if (-not $guest) { Log-Skip 'CIS 2.3.1.1: Guest account: not on this server' }
@@ -199,8 +199,8 @@ function Invoke-LocalPolicies {
     if ((Get-Reg $lsa 'LimitBlankPasswordUse') -eq 1) { Log-Pass 'CIS 2.3.1.2: Blank passwords only at the console: on' }
     else { Log-Fail 'CIS 2.3.1.2: Blank passwords only at the console: not set' }
 
-    if ((Get-Reg $system 'DontDisplayLastUserName') -eq 1) { Log-Pass 'CIS 2.3.7.2: Last user name hidden at sign in: on' }
-    else { Log-Fail 'CIS 2.3.7.2: Last user name hidden at sign in: off' }
+    if ((Get-Reg $system 'DontDisplayLastUserName') -eq 1) { Log-Pass 'CIS 2.3.7.2: Last user name hidden at sign-in: on' }
+    else { Log-Fail 'CIS 2.3.7.2: Last user name hidden at sign-in: off' }
 
     $val = Get-Reg $system 'InactivityTimeoutSecs'
     if ([int]$val -gt 0 -and [int]$val -le 900) { Log-Pass "CIS 2.3.7.3: Lock after inactivity: $val seconds" }
@@ -219,8 +219,8 @@ function Invoke-LocalPolicies {
     if ([int]$val -ge 5) { Log-Pass "CIS 2.3.11.7: LAN Manager level: $val (NTLMv2 only)" }
     else { Log-Fail "CIS 2.3.11.7: LAN Manager level: $(Show-Value $val) (should be 5, NTLMv2 only)" }
 
-    if ((Get-Reg $system 'FilterAdministratorToken') -eq 1) { Log-Pass 'CIS 2.3.17.1: UAC for the built in Administrator: on' }
-    else { Log-Warn 'CIS 2.3.17.1: UAC for the built in Administrator: not set' }
+    if ((Get-Reg $system 'FilterAdministratorToken') -eq 1) { Log-Pass 'CIS 2.3.17.1: UAC for the built-in Administrator: on' }
+    else { Log-Warn 'CIS 2.3.17.1: UAC for the built-in Administrator: not set' }
 
     if ((Get-Reg $system 'EnableInstallerDetection') -eq 1) { Log-Pass 'CIS 2.3.17.4: UAC asks before an installer runs: on' }
     else { Log-Fail 'CIS 2.3.17.4: UAC asks before an installer runs: off' }
@@ -302,8 +302,8 @@ function Invoke-Defender {
 
     $mp = Get-MpPreference
     if ($mp) {
-        if (-not $mp.DisableRealtimeMonitoring) { Log-Pass 'CIS 18.10.42.10.3: Real time protection: on' }
-        else { Log-Fail 'CIS 18.10.42.10.3: Real time protection: off (critical)' }
+        if (-not $mp.DisableRealtimeMonitoring) { Log-Pass 'CIS 18.10.42.10.3: Real-time protection: on' }
+        else { Log-Fail 'CIS 18.10.42.10.3: Real-time protection: off (critical)' }
 
         if (-not $mp.DisableBehaviorMonitoring) { Log-Pass 'CIS 18.10.42.10.4: Behavior monitoring: on' }
         else { Log-Fail 'CIS 18.10.42.10.4: Behavior monitoring: off' }
@@ -342,8 +342,8 @@ function Invoke-Defender {
     # a group policy writes to the second place
     $vbs = @('HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard') |
         ForEach-Object { Get-Reg $_ 'EnableVirtualizationBasedSecurity' }
-    if ($vbs -contains 1) { Log-Pass 'CIS 18.9.5.1: Virtualization based security, which Credential Guard needs: on' }
-    else { Log-Warn 'CIS 18.9.5.1: Virtualization based security, which Credential Guard needs: not set' }
+    if ($vbs -contains 1) { Log-Pass 'CIS 18.9.5.1: Virtualization-based security, which Credential Guard needs: on' }
+    else { Log-Warn 'CIS 18.9.5.1: Virtualization-based security, which Credential Guard needs: not set' }
 }
 
 # ---- 6. Network, CIS 18.4, 18.6 and 18.10
@@ -459,9 +459,9 @@ function Invoke-RegistryHardening {
     $policies = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows'
     $checks = @(
         @{ Id = 'CIS 18.10.82'; Path = "$policies\Installer"; Name = 'AlwaysInstallElevated'; Want = 0; What = 'Installers always run as administrator' },
-        @{ Id = 'CIS 18.10.90.1.1'; Path = "$policies\WinRM\Client"; Name = 'AllowBasic'; Want = 0; What = 'WinRM client, basic sign in' },
+        @{ Id = 'CIS 18.10.90.1.1'; Path = "$policies\WinRM\Client"; Name = 'AllowBasic'; Want = 0; What = 'WinRM client, basic sign-in' },
         @{ Id = 'CIS 18.10.90.1.2'; Path = "$policies\WinRM\Client"; Name = 'AllowUnencryptedTraffic'; Want = 0; What = 'WinRM client, traffic in the clear' },
-        @{ Id = 'CIS 18.10.90.2.1'; Path = "$policies\WinRM\Service"; Name = 'AllowBasic'; Want = 0; What = 'WinRM service, basic sign in' },
+        @{ Id = 'CIS 18.10.90.2.1'; Path = "$policies\WinRM\Service"; Name = 'AllowBasic'; Want = 0; What = 'WinRM service, basic sign-in' },
         @{ Id = 'CIS 18.10.90.2.3'; Path = "$policies\WinRM\Service"; Name = 'AllowUnencryptedTraffic'; Want = 0; What = 'WinRM service, traffic in the clear' },
         @{ Id = 'CIS 9.1.1'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile'; Name = 'EnableFirewall'; Want = 1; What = 'Domain firewall held on by policy' },
         @{ Id = 'CIS 18.9.27.2'; Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'; Name = 'RunAsPPL'; Want = 1; What = 'LSA protection' },
@@ -471,7 +471,7 @@ function Invoke-RegistryHardening {
         @{ Id = 'CIS 18.10.88.2'; Path = "$policies\PowerShell\Transcription"; Name = 'EnableTranscripting'; Want = 1; What = 'PowerShell transcripts' },
         @{ Id = 'CIS 18.9.4.2'; Path = "$policies\CredentialsDelegation"; Name = 'AllowProtectedCreds'; Want = 1; What = 'Remote Credential Guard' },
         @{ Id = 'CIS 18.4.5'; Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel'; Name = 'DisableExceptionChainValidation'; Want = 0; What = 'Exception chain validation (SEHOP) switched off' },
-        @{ Id = 'CIS 18.5.1'; Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'; Name = 'AutoAdminLogon'; Want = '0'; What = 'Automatic sign in'; Kind = 'String' }
+        @{ Id = 'CIS 18.5.1'; Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'; Name = 'AutoAdminLogon'; Want = '0'; What = 'Automatic sign-in'; Kind = 'String' }
     )
 
     foreach ($c in $checks) {
@@ -588,9 +588,9 @@ function Invoke-AdditionalHardening {
     $system = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
     $title = Get-Reg $system 'LegalNoticeCaption'
     $text = Get-Reg $system 'LegalNoticeText'
-    if ($title -and $text) { Log-Pass 'CIS 2.3.7.4 and 2.3.7.5: Notice before sign in: set' }
+    if ($title -and $text) { Log-Pass 'CIS 2.3.7.4 and 2.3.7.5: Notice before sign-in: set' }
     else {
-        Log-Fail 'CIS 2.3.7.4 and 2.3.7.5: Notice before sign in: not set'
+        Log-Fail 'CIS 2.3.7.4 and 2.3.7.5: Notice before sign-in: not set'
         if (Test-CanFix) {    # only what is empty, so that an approved text stays
             if (-not $title) { Set-Reg $system 'LegalNoticeCaption' 'Notice' 'the title of the notice' 'String' }
             if (-not $text) { Set-Reg $system 'LegalNoticeText' 'Authorized users only. Activity may be monitored.' 'the text of the notice' 'String' }
