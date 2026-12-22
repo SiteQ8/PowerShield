@@ -163,10 +163,10 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
               <tr><th scope="row">Minimum password age</th><td>1 day or more</td><td><code>secedit, MinimumPasswordAge</code></td><td>CIS 1.1.3</td><td>No</td></tr>
               <tr><th scope="row">Minimum password length</th><td>14 or more</td><td><code>secedit, MinimumPasswordLength</code></td><td>CIS 1.1.4</td><td>No</td></tr>
               <tr><th scope="row">Password complexity</th><td>On</td><td><code>secedit, PasswordComplexity</code></td><td>CIS 1.1.5</td><td>No</td></tr>
-              <tr><th scope="row">Reversible encryption of passwords</th><td>Off</td><td><code>secedit, ClearTextPassword</code></td><td>CIS 1.1.6</td><td>No</td></tr>
+              <tr><th scope="row">Reversible encryption of passwords</th><td>Off</td><td><code>secedit, ClearTextPassword</code></td><td>CIS 1.1.7</td><td>No</td></tr>
               <tr><th scope="row">Lockout duration</th><td>15 minutes or more</td><td><code>secedit, LockoutDuration</code></td><td>CIS 1.2.1</td><td>No</td></tr>
               <tr><th scope="row">Lockout threshold</th><td>1 to 5</td><td><code>secedit, LockoutBadCount</code></td><td>CIS 1.2.2</td><td>No</td></tr>
-              <tr><th scope="row">Lockout counter resets after</th><td>15 minutes or more</td><td><code>secedit, ResetLockoutCount</code></td><td>CIS 1.2.3</td><td>No</td></tr>
+              <tr><th scope="row">Lockout counter resets after</th><td>15 minutes or more</td><td><code>secedit, ResetLockoutCount</code></td><td>CIS 1.2.4</td><td>No</td></tr>
             </tbody>
           </table>
         </details>
@@ -175,17 +175,17 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Built in Administrator</th><td>Disabled</td><td><code>Get-LocalUser</code></td><td>CIS 2.3.1.1</td><td>No</td></tr>
-              <tr><th scope="row">Guest account</th><td>Disabled</td><td><code>Get-LocalUser</code></td><td>CIS 2.3.1.2</td><td>No</td></tr>
-              <tr><th scope="row">Blank passwords only at the console</th><td>1</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>LimitBlankPasswordUse</code></td><td>CIS 2.3.1.3</td><td>No</td></tr>
-              <tr><th scope="row">Last user name hidden at sign in</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>DontDisplayLastUserName</code></td><td>CIS 2.3.7.1</td><td>No</td></tr>
-              <tr><th scope="row">Lock after inactivity</th><td>900 seconds or less</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>InactivityTimeoutSecs</code></td><td>CIS 2.3.7.4</td><td>No</td></tr>
+              <tr><th scope="row">Built in Administrator</th><td>Disabled</td><td><code>Get-LocalUser</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">Guest account</th><td>Disabled</td><td><code>Get-LocalUser</code></td><td>CIS 2.3.1.1</td><td>No</td></tr>
+              <tr><th scope="row">Blank passwords only at the console</th><td>1</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>LimitBlankPasswordUse</code></td><td>CIS 2.3.1.2</td><td>No</td></tr>
+              <tr><th scope="row">Last user name hidden at sign in</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>DontDisplayLastUserName</code></td><td>CIS 2.3.7.2</td><td>No</td></tr>
+              <tr><th scope="row">Lock after inactivity</th><td>900 seconds or less</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>InactivityTimeoutSecs</code></td><td>CIS 2.3.7.3</td><td>No</td></tr>
               <tr><th scope="row">SMB client signing</th><td>1, required</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>LanmanWorkstation\<wbr>Parameters\<wbr>RequireSecuritySignature</code></td><td>CIS 2.3.8.1</td><td>No</td></tr>
-              <tr><th scope="row">SMB server signing</th><td>1, required</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>LanmanServer\<wbr>Parameters\<wbr>RequireSecuritySignature</code></td><td>CIS 2.3.9.1</td><td>No</td></tr>
-              <tr><th scope="row">Anonymous listing of accounts</th><td>1, blocked</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>RestrictAnonymousSAM</code></td><td>CIS 2.3.10.1</td><td>No</td></tr>
+              <tr><th scope="row">SMB server signing</th><td>1, required</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>LanmanServer\<wbr>Parameters\<wbr>RequireSecuritySignature</code></td><td>CIS 2.3.9.2</td><td>No</td></tr>
+              <tr><th scope="row">Anonymous listing of accounts</th><td>1, blocked</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>RestrictAnonymousSAM</code></td><td>CIS 2.3.10.2</td><td>No</td></tr>
               <tr><th scope="row">LAN Manager level</th><td>5, NTLMv2 only</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>LmCompatibilityLevel</code></td><td>CIS 2.3.11.7</td><td>No</td></tr>
               <tr><th scope="row">UAC for the built in Administrator</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>FilterAdministratorToken</code></td><td>CIS 2.3.17.1</td><td>No</td></tr>
-              <tr><th scope="row">UAC asks before an installer runs</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>EnableInstallerDetection</code></td><td>CIS 2.3.17.3</td><td>No</td></tr>
+              <tr><th scope="row">UAC asks before an installer runs</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>EnableInstallerDetection</code></td><td>CIS 2.3.17.4</td><td>No</td></tr>
               <tr><th scope="row">UAC</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>EnableLUA</code></td><td>CIS 2.3.17.6</td><td>No</td></tr>
             </tbody>
           </table>
@@ -195,21 +195,21 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Credential Validation</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Security Group Management</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">User Account Management</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Process Creation</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Account Lockout</th><td>Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Logoff</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Logon</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Special Logon</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Removable Storage</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Audit Policy Change</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Authentication Policy Change</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Sensitive Privilege Use</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Security State Change</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">Security System Extension</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
-              <tr><th scope="row">System Integrity</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17</td><td>No</td></tr>
+              <tr><th scope="row">Credential Validation</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17.1.1</td><td>No</td></tr>
+              <tr><th scope="row">Security Group Management</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17.2.5</td><td>No</td></tr>
+              <tr><th scope="row">User Account Management</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17.2.6</td><td>No</td></tr>
+              <tr><th scope="row">Process Creation</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17.3.2</td><td>No</td></tr>
+              <tr><th scope="row">Account Lockout</th><td>Failure</td><td><code>auditpol</code></td><td>CIS 17.5.1</td><td>No</td></tr>
+              <tr><th scope="row">Logoff</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17.5.3</td><td>No</td></tr>
+              <tr><th scope="row">Logon</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17.5.4</td><td>No</td></tr>
+              <tr><th scope="row">Special Logon</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17.5.6</td><td>No</td></tr>
+              <tr><th scope="row">Removable Storage</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17.6.4</td><td>No</td></tr>
+              <tr><th scope="row">Audit Policy Change</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17.7.1</td><td>No</td></tr>
+              <tr><th scope="row">Authentication Policy Change</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17.7.2</td><td>No</td></tr>
+              <tr><th scope="row">Sensitive Privilege Use</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17.8.1</td><td>No</td></tr>
+              <tr><th scope="row">Security State Change</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17.9.3</td><td>No</td></tr>
+              <tr><th scope="row">Security System Extension</th><td>Success</td><td><code>auditpol</code></td><td>CIS 17.9.4</td><td>No</td></tr>
+              <tr><th scope="row">System Integrity</th><td>Success and Failure</td><td><code>auditpol</code></td><td>CIS 17.9.5</td><td>No</td></tr>
             </tbody>
           </table>
         </details>
@@ -218,18 +218,18 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Domain profile</th><td>On</td><td><code>Get-NetFirewallProfile, Enabled</code></td><td>CIS 9</td><td>Changes it</td></tr>
-              <tr><th scope="row">Domain inbound by default</th><td>Block</td><td><code>Get-NetFirewallProfile, DefaultInboundAction</code></td><td>CIS 9</td><td>No</td></tr>
-              <tr><th scope="row">Domain outbound by default</th><td>Allow</td><td><code>Get-NetFirewallProfile, DefaultOutboundAction</code></td><td>CIS 9</td><td>No</td></tr>
-              <tr><th scope="row">Domain log of dropped packets</th><td>On</td><td><code>Get-NetFirewallProfile, LogBlocked</code></td><td>CIS 9</td><td>No</td></tr>
-              <tr><th scope="row">Private profile</th><td>On</td><td><code>Get-NetFirewallProfile, Enabled</code></td><td>CIS 9</td><td>Changes it</td></tr>
-              <tr><th scope="row">Private inbound by default</th><td>Block</td><td><code>Get-NetFirewallProfile, DefaultInboundAction</code></td><td>CIS 9</td><td>No</td></tr>
-              <tr><th scope="row">Private outbound by default</th><td>Allow</td><td><code>Get-NetFirewallProfile, DefaultOutboundAction</code></td><td>CIS 9</td><td>No</td></tr>
-              <tr><th scope="row">Private log of dropped packets</th><td>On</td><td><code>Get-NetFirewallProfile, LogBlocked</code></td><td>CIS 9</td><td>No</td></tr>
-              <tr><th scope="row">Public profile</th><td>On</td><td><code>Get-NetFirewallProfile, Enabled</code></td><td>CIS 9</td><td>Changes it</td></tr>
-              <tr><th scope="row">Public inbound by default</th><td>Block</td><td><code>Get-NetFirewallProfile, DefaultInboundAction</code></td><td>CIS 9</td><td>No</td></tr>
-              <tr><th scope="row">Public outbound by default</th><td>Allow</td><td><code>Get-NetFirewallProfile, DefaultOutboundAction</code></td><td>CIS 9</td><td>No</td></tr>
-              <tr><th scope="row">Public log of dropped packets</th><td>On</td><td><code>Get-NetFirewallProfile, LogBlocked</code></td><td>CIS 9</td><td>No</td></tr>
+              <tr><th scope="row">Domain profile</th><td>On</td><td><code>Get-NetFirewallProfile, Enabled</code></td><td>CIS 9.1</td><td>Changes it</td></tr>
+              <tr><th scope="row">Domain inbound by default</th><td>Block</td><td><code>Get-NetFirewallProfile, DefaultInboundAction</code></td><td>CIS 9.1</td><td>No</td></tr>
+              <tr><th scope="row">Domain outbound by default</th><td>Allow</td><td><code>Get-NetFirewallProfile, DefaultOutboundAction</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">Domain log of dropped packets</th><td>On</td><td><code>Get-NetFirewallProfile, LogBlocked</code></td><td>CIS 9.1</td><td>No</td></tr>
+              <tr><th scope="row">Private profile</th><td>On</td><td><code>Get-NetFirewallProfile, Enabled</code></td><td>CIS 9.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">Private inbound by default</th><td>Block</td><td><code>Get-NetFirewallProfile, DefaultInboundAction</code></td><td>CIS 9.2</td><td>No</td></tr>
+              <tr><th scope="row">Private outbound by default</th><td>Allow</td><td><code>Get-NetFirewallProfile, DefaultOutboundAction</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">Private log of dropped packets</th><td>On</td><td><code>Get-NetFirewallProfile, LogBlocked</code></td><td>CIS 9.2</td><td>No</td></tr>
+              <tr><th scope="row">Public profile</th><td>On</td><td><code>Get-NetFirewallProfile, Enabled</code></td><td>CIS 9.3</td><td>Changes it</td></tr>
+              <tr><th scope="row">Public inbound by default</th><td>Block</td><td><code>Get-NetFirewallProfile, DefaultInboundAction</code></td><td>CIS 9.3</td><td>No</td></tr>
+              <tr><th scope="row">Public outbound by default</th><td>Allow</td><td><code>Get-NetFirewallProfile, DefaultOutboundAction</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">Public log of dropped packets</th><td>On</td><td><code>Get-NetFirewallProfile, LogBlocked</code></td><td>CIS 9.3</td><td>No</td></tr>
             </tbody>
           </table>
         </details>
@@ -238,15 +238,15 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Real time protection</th><td>On</td><td><code>Get-MpPreference</code></td><td>CIS 18.9.47</td><td>No</td></tr>
-              <tr><th scope="row">Behavior monitoring</th><td>On</td><td><code>Get-MpPreference</code></td><td>CIS 18.9.47</td><td>No</td></tr>
-              <tr><th scope="row">Unwanted applications</th><td>Blocked</td><td><code>Get-MpPreference, PUAProtection</code></td><td>CIS 18.9.47</td><td>No</td></tr>
-              <tr><th scope="row">Scan of downloads</th><td>On</td><td><code>Get-MpPreference, DisableIOAVProtection</code></td><td>CIS 18.9.47</td><td>No</td></tr>
-              <tr><th scope="row">Cloud protection</th><td>Advanced</td><td><code>Get-MpPreference, MAPSReporting</code></td><td>CIS 18.9.47</td><td>No</td></tr>
-              <tr><th scope="row">Sample submission</th><td>On</td><td><code>Get-MpPreference, SubmitSamplesConsent</code></td><td>CIS 18.9.47</td><td>No</td></tr>
-              <tr><th scope="row">Age of the signatures</th><td>1 day or less</td><td><code>Get-MpComputerStatus</code></td><td>NIST</td><td>No</td></tr>
-              <tr><th scope="row">Address space randomisation</th><td>On</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Session Manager\<wbr>Memory Management\<wbr>MoveImages</code></td><td>NIST</td><td>No</td></tr>
-              <tr><th scope="row">Virtualization based security, which Credential Guard needs</th><td>1</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>DeviceGuard\<wbr>EnableVirtualizationBasedSecurity</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Real time protection</th><td>On</td><td><code>Get-MpPreference</code></td><td>CIS 18.10.42.10.3</td><td>No</td></tr>
+              <tr><th scope="row">Behavior monitoring</th><td>On</td><td><code>Get-MpPreference</code></td><td>CIS 18.10.42.10.4</td><td>No</td></tr>
+              <tr><th scope="row">Unwanted applications</th><td>Blocked</td><td><code>Get-MpPreference, PUAProtection</code></td><td>CIS 18.10.42</td><td>No</td></tr>
+              <tr><th scope="row">Scan of downloads</th><td>On</td><td><code>Get-MpPreference, DisableIOAVProtection</code></td><td>CIS 18.10.42.10.2</td><td>No</td></tr>
+              <tr><th scope="row">Cloud protection</th><td>Advanced</td><td><code>Get-MpPreference, MAPSReporting</code></td><td>CIS 18.10.42.5.2</td><td>No</td></tr>
+              <tr><th scope="row">Sample submission</th><td>1 or 3, samples are sent</td><td><code>Get-MpPreference, SubmitSamplesConsent</code></td><td>Microsoft</td><td>No</td></tr>
+              <tr><th scope="row">Age of the signatures</th><td>1 day or less</td><td><code>Get-MpComputerStatus</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">Address space randomisation</th><td>On</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Session Manager\<wbr>Memory Management\<wbr>MoveImages</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">Virtualization based security, which Credential Guard needs</th><td>1</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>DeviceGuard\<wbr>EnableVirtualizationBasedSecurity</code></td><td>CIS 18.9.5.1</td><td>No</td></tr>
             </tbody>
           </table>
         </details>
@@ -255,13 +255,13 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">SMBv1</th><td>Off</td><td><code>Get-SmbServerConfiguration</code></td><td>CIS 18.4</td><td>Changes it</td></tr>
-              <tr><th scope="row">SMB encryption</th><td>On</td><td><code>Get-SmbServerConfiguration</code></td><td>NIST</td><td>No</td></tr>
-              <tr><th scope="row">WinRM</th><td>Not running</td><td><code>Get-Service WinRM</code></td><td>CIS 18.9</td><td>No</td></tr>
-              <tr><th scope="row">LLMNR</th><td>0, off</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows NT\<wbr>DNSClient\<wbr>EnableMulticast</code></td><td>CIS 18.4</td><td>Changes it</td></tr>
-              <tr><th scope="row">NetBIOS over TCP/IP</th><td>Off on every adapter</td><td><code>Win32_NetworkAdapterConfiguration</code></td><td>NIST</td><td>No</td></tr>
-              <tr><th scope="row">IPv6</th><td>Off, or filtered like IPv4</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>Tcpip6\<wbr>Parameters\<wbr>DisabledComponents</code></td><td>STIG</td><td>No</td></tr>
-              <tr><th scope="row">Remote Desktop, and NLA when it is on</th><td>Off, or NLA required</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Terminal Server</code></td><td>CIS 18.9</td><td>No</td></tr>
+              <tr><th scope="row">SMBv1</th><td>Off</td><td><code>Get-SmbServerConfiguration</code></td><td>CIS 18.4.3</td><td>Changes it</td></tr>
+              <tr><th scope="row">SMB encryption</th><td>On</td><td><code>Get-SmbServerConfiguration</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">WinRM</th><td>Not running</td><td><code>Get-Service WinRM</code></td><td>CIS 18.10.90.2.2</td><td>No</td></tr>
+              <tr><th scope="row">LLMNR</th><td>0, off</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows NT\<wbr>DNSClient\<wbr>EnableMulticast</code></td><td>CIS 18.6.4.4</td><td>Changes it</td></tr>
+              <tr><th scope="row">NetBIOS over TCP/IP</th><td>Off on every adapter</td><td><code>Win32_NetworkAdapterConfiguration</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">IPv6</th><td>Filtered like IPv4. Microsoft advises against switching it off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>Tcpip6\<wbr>Parameters\<wbr>DisabledComponents</code></td><td>CIS 18.6.19.2.1</td><td>No</td></tr>
+              <tr><th scope="row">Remote Desktop, and NLA when it is on</th><td>Off, or NLA required</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Terminal Server</code></td><td>CIS 18.10.57.3.9.4</td><td>No</td></tr>
             </tbody>
           </table>
         </details>
@@ -270,26 +270,26 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Computer Browser</th><td>Absent or disabled</td><td><code>Get-Service Browser</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">IIS Admin Service</th><td>Absent or disabled</td><td><code>Get-Service IISADMIN</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Infrared Monitor</th><td>Absent or disabled</td><td><code>Get-Service irmon</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Internet Connection Sharing</th><td>Absent or disabled</td><td><code>Get-Service SharedAccess</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Windows Subsystem for Linux</th><td>Absent or disabled</td><td><code>Get-Service LxssManager</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">FTP Publishing Service</th><td>Absent or disabled</td><td><code>Get-Service FTPSVC</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Remote Procedure Call Locator</th><td>Absent or disabled</td><td><code>Get-Service RpcLocator</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Routing and Remote Access</th><td>Absent or disabled</td><td><code>Get-Service RemoteAccess</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Simple TCP/IP Services</th><td>Absent or disabled</td><td><code>Get-Service simptcp</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">SNMP Service</th><td>Absent or disabled</td><td><code>Get-Service SNMP</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Special Administration Console Helper</th><td>Absent or disabled</td><td><code>Get-Service sacsvr</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">SSDP Discovery</th><td>Absent or disabled</td><td><code>Get-Service SSDPSRV</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">UPnP Device Host</th><td>Absent or disabled</td><td><code>Get-Service upnphost</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Web Management Service</th><td>Absent or disabled</td><td><code>Get-Service WMSvc</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Windows Media Player Network Sharing</th><td>Absent or disabled</td><td><code>Get-Service WMPNetworkSvc</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Windows Mobile Hotspot</th><td>Absent or disabled</td><td><code>Get-Service icssvc</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">World Wide Web Publishing</th><td>Absent or disabled</td><td><code>Get-Service W3SVC</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Xbox Accessory Management</th><td>Absent or disabled</td><td><code>Get-Service XboxGipSvc</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Xbox Live Auth Manager</th><td>Absent or disabled</td><td><code>Get-Service XblAuthManager</code></td><td>CIS 5</td><td>Changes it</td></tr>
-              <tr><th scope="row">Xbox Live Game Save</th><td>Absent or disabled</td><td><code>Get-Service XblGameSave</code></td><td>CIS 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Computer Browser</th><td>Absent or disabled</td><td><code>Get-Service Browser</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">IIS Admin Service</th><td>Absent or disabled</td><td><code>Get-Service IISADMIN</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Infrared Monitor</th><td>Absent or disabled</td><td><code>Get-Service irmon</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Internet Connection Sharing</th><td>Absent or disabled</td><td><code>Get-Service SharedAccess</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Windows Subsystem for Linux</th><td>Absent or disabled</td><td><code>Get-Service LxssManager</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">FTP Publishing Service</th><td>Absent or disabled</td><td><code>Get-Service FTPSVC</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Remote Procedure Call Locator</th><td>Absent or disabled</td><td><code>Get-Service RpcLocator</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Routing and Remote Access</th><td>Absent or disabled</td><td><code>Get-Service RemoteAccess</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Simple TCP/IP Services</th><td>Absent or disabled</td><td><code>Get-Service simptcp</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">SNMP Service</th><td>Absent or disabled</td><td><code>Get-Service SNMP</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Special Administration Console Helper</th><td>Absent or disabled</td><td><code>Get-Service sacsvr</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">SSDP Discovery</th><td>Absent or disabled</td><td><code>Get-Service SSDPSRV</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">UPnP Device Host</th><td>Absent or disabled</td><td><code>Get-Service upnphost</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Web Management Service</th><td>Absent or disabled</td><td><code>Get-Service WMSvc</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Windows Media Player Network Sharing</th><td>Absent or disabled</td><td><code>Get-Service WMPNetworkSvc</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Windows Mobile Hotspot</th><td>Absent or disabled</td><td><code>Get-Service icssvc</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">World Wide Web Publishing</th><td>Absent or disabled</td><td><code>Get-Service W3SVC</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Xbox Accessory Management</th><td>Absent or disabled</td><td><code>Get-Service XboxGipSvc</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Xbox Live Auth Manager</th><td>Absent or disabled</td><td><code>Get-Service XblAuthManager</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Xbox Live Game Save</th><td>Absent or disabled</td><td><code>Get-Service XblGameSave</code></td><td>CIS for clients, 5</td><td>Changes it</td></tr>
             </tbody>
           </table>
         </details>
@@ -298,20 +298,20 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Installers always run as administrator</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>Installer\<wbr>AlwaysInstallElevated</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
-              <tr><th scope="row">WinRM client, basic sign in</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Client\<wbr>AllowBasic</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
-              <tr><th scope="row">WinRM client, traffic in the clear</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Client\<wbr>AllowUnencryptedTraffic</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
-              <tr><th scope="row">WinRM service, basic sign in</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Service\<wbr>AllowBasic</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
-              <tr><th scope="row">WinRM service, traffic in the clear</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Service\<wbr>AllowUnencryptedTraffic</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
+              <tr><th scope="row">Installers always run as administrator</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>Installer\<wbr>AlwaysInstallElevated</code></td><td>CIS 18.10.82</td><td>Changes it</td></tr>
+              <tr><th scope="row">WinRM client, basic sign in</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Client\<wbr>AllowBasic</code></td><td>CIS 18.10.90.1.1</td><td>Changes it</td></tr>
+              <tr><th scope="row">WinRM client, traffic in the clear</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Client\<wbr>AllowUnencryptedTraffic</code></td><td>CIS 18.10.90.1.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">WinRM service, basic sign in</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Service\<wbr>AllowBasic</code></td><td>CIS 18.10.90.2.1</td><td>Changes it</td></tr>
+              <tr><th scope="row">WinRM service, traffic in the clear</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WinRM\<wbr>Service\<wbr>AllowUnencryptedTraffic</code></td><td>CIS 18.10.90.2.3</td><td>Changes it</td></tr>
               <tr><th scope="row">Domain firewall held on by policy</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>WindowsFirewall\<wbr>DomainProfile\<wbr>EnableFirewall</code></td><td>CIS 9.1.1</td><td>Changes it</td></tr>
-              <tr><th scope="row">LSA protection</th><td>1</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>RunAsPPL</code></td><td>STIG</td><td>Changes it</td></tr>
-              <tr><th scope="row">WDigest keeps passwords in memory</th><td>0</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>WDigest\<wbr>UseLogonCredential</code></td><td>STIG</td><td>Changes it</td></tr>
-              <tr><th scope="row">UAC prompt for administrators</th><td>2</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>ConsentPromptBehaviorAdmin</code></td><td>CIS 2.3.17.2</td><td>Changes it</td></tr>
-              <tr><th scope="row">PowerShell script block logging</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>PowerShell\<wbr>ScriptBlockLogging\<wbr>EnableScriptBlockLogging</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
-              <tr><th scope="row">PowerShell transcripts</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>PowerShell\<wbr>Transcription\<wbr>EnableTranscripting</code></td><td>NIST</td><td>Changes it</td></tr>
-              <tr><th scope="row">Remote Credential Guard</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>CredentialsDelegation\<wbr>AllowProtectedCreds</code></td><td>CIS 18.8</td><td>Changes it</td></tr>
-              <tr><th scope="row">Exception chain validation (SEHOP) switched off</th><td>0</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Session Manager\<wbr>kernel\<wbr>DisableExceptionChainValidation</code></td><td>STIG</td><td>Changes it</td></tr>
-              <tr><th scope="row">Automatic sign in</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows NT\<wbr>CurrentVersion\<wbr>Winlogon\<wbr>AutoAdminLogon</code></td><td>CIS 18.9</td><td>Changes it</td></tr>
+              <tr><th scope="row">LSA protection</th><td>1</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Lsa\<wbr>RunAsPPL</code></td><td>CIS 18.9.27.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">WDigest keeps passwords in memory</th><td>0</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>WDigest\<wbr>UseLogonCredential</code></td><td>CIS 18.4</td><td>Changes it</td></tr>
+              <tr><th scope="row">UAC prompt for administrators</th><td>2, or 1 which is stricter</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>ConsentPromptBehaviorAdmin</code></td><td>CIS 2.3.17.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">PowerShell script block logging</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>PowerShell\<wbr>ScriptBlockLogging\<wbr>EnableScriptBlockLogging</code></td><td>CIS 18.10.88.1</td><td>Changes it</td></tr>
+              <tr><th scope="row">PowerShell transcripts</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>PowerShell\<wbr>Transcription\<wbr>EnableTranscripting</code></td><td>CIS 18.10.88.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">Remote Credential Guard</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>CredentialsDelegation\<wbr>AllowProtectedCreds</code></td><td>CIS 18.9.4.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">Exception chain validation (SEHOP) switched off</th><td>0</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Session Manager\<wbr>kernel\<wbr>DisableExceptionChainValidation</code></td><td>CIS 18.4.5</td><td>Changes it</td></tr>
+              <tr><th scope="row">Automatic sign in</th><td>0</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows NT\<wbr>CurrentVersion\<wbr>Winlogon\<wbr>AutoAdminLogon</code></td><td>CIS 18.5.1</td><td>Changes it</td></tr>
             </tbody>
           </table>
         </details>
@@ -320,12 +320,12 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Application log</th><td>32,768 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.9.26</td><td>Changes it</td></tr>
-              <tr><th scope="row">Security log</th><td>196,608 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.9.26</td><td>Changes it</td></tr>
-              <tr><th scope="row">System log</th><td>32,768 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.9.26</td><td>Changes it</td></tr>
-              <tr><th scope="row">Setup log</th><td>32,768 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.9.26</td><td>Changes it</td></tr>
-              <tr><th scope="row">Sysmon</th><td>Running</td><td><code>Get-Service Sysmon*</code></td><td>NIST</td><td>No</td></tr>
-              <tr><th scope="row">PowerShell module logging</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>PowerShell\<wbr>ModuleLogging\<wbr>EnableModuleLogging</code></td><td>CIS 18.9</td><td>No</td></tr>
+              <tr><th scope="row">Application log</th><td>32,768 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.10.26.1.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">Security log</th><td>196,608 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.10.26.2.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">System log</th><td>32,768 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.10.26.4.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">Setup log</th><td>32,768 KB or more</td><td><code>Get-WinEvent</code></td><td>CIS 18.10.26.3.2</td><td>Changes it</td></tr>
+              <tr><th scope="row">Sysmon</th><td>Running</td><td><code>Get-Service Sysmon*</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">PowerShell module logging</th><td>1</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>PowerShell\<wbr>ModuleLogging\<wbr>EnableModuleLogging</code></td><td>Practice</td><td>No</td></tr>
             </tbody>
           </table>
         </details>
@@ -340,12 +340,12 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
               <tr><th scope="row">TLS 1.1 for servers</th><td>Off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Protocols\<wbr>TLS 1.1\<wbr>Server\<wbr>Enabled</code></td><td>NIST</td><td>Changes it</td></tr>
               <tr><th scope="row">TLS 1.2 for servers</th><td>On</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Protocols\<wbr>TLS 1.2\<wbr>Server\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
               <tr><th scope="row">TLS 1.3 for servers</th><td>On</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Protocols\<wbr>TLS 1.3\<wbr>Server\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
-              <tr><th scope="row">Cipher RC4 128/128</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>RC4 128/128\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
-              <tr><th scope="row">Cipher RC4 56/128</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>RC4 56/128\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
-              <tr><th scope="row">Cipher RC4 40/128</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>RC4 40/128\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
-              <tr><th scope="row">Cipher DES 56/56</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>DES 56/56\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
-              <tr><th scope="row">Cipher Triple DES 168</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>Triple DES 168\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
-              <tr><th scope="row">Cipher NULL</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>NULL\<wbr>Enabled</code></td><td>STIG</td><td>No</td></tr>
+              <tr><th scope="row">Cipher RC4 128/128</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>RC4 128/128\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Cipher RC4 56/128</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>RC4 56/128\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Cipher RC4 40/128</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>RC4 40/128\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Cipher DES 56/56</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>DES 56/56\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Cipher Triple DES 168</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>Triple DES 168\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Cipher NULL</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>SecurityProviders\<wbr>SCHANNEL\<wbr>Ciphers\<wbr>NULL\<wbr>Enabled</code></td><td>NIST</td><td>No</td></tr>
             </tbody>
           </table>
         </details>
@@ -354,9 +354,9 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Automatic updates</th><td>Not switched off</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WindowsUpdate\<wbr>AU\<wbr>NoAutoUpdate</code></td><td>CIS 18.9.108</td><td>No</td></tr>
-              <tr><th scope="row">Last update installed</th><td>30 days ago or less</td><td><code>Get-HotFix</code></td><td>NIST</td><td>No</td></tr>
-              <tr><th scope="row">Restart to finish an update</th><td>None waiting</td><td><code>Component Based Servicing</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Automatic updates</th><td>Not switched off</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Policies\<wbr>Microsoft\<wbr>Windows\<wbr>WindowsUpdate\<wbr>AU\<wbr>NoAutoUpdate</code></td><td>CIS 18.10.94.2.1</td><td>No</td></tr>
+              <tr><th scope="row">Last update installed</th><td>30 days ago or less</td><td><code>Get-HotFix</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">Restart to finish an update</th><td>None waiting</td><td><code>Component Based Servicing</code></td><td>Practice</td><td>No</td></tr>
             </tbody>
           </table>
         </details>
@@ -365,13 +365,13 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
           <table>
             <thead><tr><th scope="col">Setting</th><th scope="col">Should be</th><th scope="col">Read from</th><th scope="col">Source</th><th scope="col">-Fix</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Notice before sign in</th><td>Set</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>LegalNoticeCaption, LegalNoticeText</code></td><td>CIS 2.3.7.5</td><td>Changes it</td></tr>
-              <tr><th scope="row">AutoPlay</th><td>255, off for every drive</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>Explorer\<wbr>NoDriveTypeAutoRun</code></td><td>CIS 18.9</td><td>No</td></tr>
-              <tr><th scope="row">BitLocker on the system drive</th><td>On</td><td><code>Get-BitLockerVolume</code></td><td>STIG</td><td>No</td></tr>
-              <tr><th scope="row">Print Spooler</th><td>Not running</td><td><code>Get-Service Spooler</code></td><td>NIST</td><td>No</td></tr>
-              <tr><th scope="row">Administrative shares</th><td>0, off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>LanmanServer\<wbr>Parameters\<wbr>AutoShareServer</code></td><td>STIG</td><td>No</td></tr>
-              <tr><th scope="row">Processor flaws (Spectre, Meltdown)</th><td>Set</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Session Manager\<wbr>Memory Management\<wbr>FeatureSettingsOverride</code></td><td>NIST</td><td>No</td></tr>
-              <tr><th scope="row">Members of Administrators</th><td>2 or fewer</td><td><code>Get-LocalGroupMember</code></td><td>NIST</td><td>No</td></tr>
+              <tr><th scope="row">Notice before sign in</th><td>Set</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>System\<wbr>LegalNoticeCaption, LegalNoticeText</code></td><td>CIS 2.3.7.4 and 2.3.7.5</td><td>Changes it</td></tr>
+              <tr><th scope="row">AutoPlay</th><td>255, off for every drive</td><td><code>HKLM\<wbr>SOFTWARE\<wbr>Microsoft\<wbr>Windows\<wbr>CurrentVersion\<wbr>Policies\<wbr>Explorer\<wbr>NoDriveTypeAutoRun</code></td><td>CIS 18.10.8.3</td><td>No</td></tr>
+              <tr><th scope="row">BitLocker on the system drive</th><td>On</td><td><code>Get-BitLockerVolume</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">Print Spooler</th><td>Not running</td><td><code>Get-Service Spooler</code></td><td>CIS 5</td><td>No</td></tr>
+              <tr><th scope="row">Administrative shares</th><td>0, off, where no tool needs them</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Services\<wbr>LanmanServer\<wbr>Parameters\<wbr>AutoShareServer</code></td><td>Practice</td><td>No</td></tr>
+              <tr><th scope="row">Processor flaws (Spectre, Meltdown)</th><td>Set, and not to 1, 2 or 3, which switch it off</td><td><code>HKLM\<wbr>SYSTEM\<wbr>CurrentControlSet\<wbr>Control\<wbr>Session Manager\<wbr>Memory Management\<wbr>FeatureSettingsOverride</code></td><td>Microsoft</td><td>No</td></tr>
+              <tr><th scope="row">Members of Administrators</th><td>2 or fewer</td><td><code>Get-LocalGroupMember</code></td><td>Practice</td><td>No</td></tr>
             </tbody>
           </table>
         </details>
@@ -387,16 +387,16 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
       <table>
         <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">Think of this first</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Services</th><td>Stops and disables those that are running from the list of twenty</td><td>The list holds IIS, FTP, SNMP and Routing and Remote Access. Leave the module out on a server that offers one of them.</td></tr>
+          <tr><th scope="row">Services</th><td>Stops and disables those that are running from the list of twenty, and stops the services that depend on them</td><td>The list holds IIS, FTP, SNMP and Routing and Remote Access. Leave the module out on a server that offers one of them.</td></tr>
           <tr><th scope="row">TLS and ciphers</th><td>Turns off SSL 2.0, SSL 3.0, TLS 1.0 and TLS 1.1 for servers</td><td>Old clients can no longer connect. It takes effect after a restart.</td></tr>
           <tr><th scope="row">Network</th><td>Turns off SMBv1 and LLMNR</td><td>Old scanners, printers and storage boxes may still speak SMBv1.</td></tr>
-          <tr><th scope="row">Registry</th><td>Writes the fourteen values of the module, among them LSA protection and PowerShell logging</td><td>LSA protection keeps out password filters and smart card drivers that are not signed for it.</td></tr>
+          <tr><th scope="row">Registry</th><td>Writes the fourteen values of the module, among them LSA protection, PowerShell logging and the firewall for the domain</td><td>LSA protection keeps out password filters and smart card drivers that are not signed for it. With Secure Boot it is also kept in the firmware, and only the opt-out tool of Microsoft takes it back.</td></tr>
           <tr><th scope="row">Event logs</th><td>Gives four logs more room</td><td>The Security log grows to 192 MB.</td></tr>
           <tr><th scope="row">Firewall</th><td>Turns on a profile that is off</td><td>Traffic that no rule allows is dropped from that moment.</td></tr>
-          <tr><th scope="row">Sign in notice</th><td>Writes a short notice where there is none</td><td>Replace it with the words your organisation approved.</td></tr>
+          <tr><th scope="row">Sign in notice</th><td>Writes a short title and text where they are empty</td><td>Replace it with the words your organisation approved.</td></tr>
         </tbody>
       </table>
-      <p>Each change is written to a CSV file with the value the setting had before, so that it can be put back by hand. Take a snapshot of the server first all the same.</p>
+      <p>The script reads each setting again after the change and says so when it did not take. Changes go to a CSV file with the value before them, so that they can be put back by hand. Take a snapshot of the server first all the same.</p>
     </div>
   </section>
 
@@ -416,7 +416,7 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
 
 <footer class="foot">
   <div class="wrap">
-    <p>Use PowerShield only on servers you own or have written permission to test. A result is not a certificate of compliance.</p>
+    <p>The numbers are those of the CIS Microsoft Windows Server 2022 Benchmark, version 5.0.0, and move from one edition to the next. Use PowerShield only on servers you own or have written permission to test. A result is not a certificate of compliance.</p>
     <p>MIT licence</p>
   </div>
 </footer>
@@ -450,7 +450,7 @@ tr.fx td:nth-child(5) { color: var(--fix); font-weight: 600; }
   <div class="sq-in">
     <img src="about/mark.svg" width="52" height="52" alt="">
     <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
-    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">PowerShield عمل مستقل لعلي العنزي ولا يمثل Microsoft ولا مركز أمن الإنترنت (CIS)، ولا يستخدم إلا على خوادم تملكها أو معك إذن مكتوب بفحصها، وخيار Fix يغير إعدادات الخادم ولا تراجع عنه، فجربه على خادم اختبار أولا.</span><span data-l="en" lang="en" dir="ltr">PowerShield is independent work by Ali AlEnezi and represents neither Microsoft nor the Center for Internet Security. Use it only on servers you own or have written permission to test. The Fix option changes the server and has no undo, so try it on a test server first.</span></p>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">PowerShield عمل مستقل لعلي العنزي ولا يمثل مايكروسوفت ولا مركز أمن الإنترنت (CIS)، ولا يستخدم إلا على خوادم تملكها أو معك إذن مكتوب بفحصها، وخيار Fix يغير إعدادات الخادم ولا تراجع عنه، فجربه على خادم اختبار أولا.</span><span data-l="en" lang="en" dir="ltr">PowerShield is independent work by Ali AlEnezi and represents neither Microsoft nor the Center for Internet Security. Use it only on servers you own or have written permission to test. The Fix option changes the server and has no undo, so try it on a test server first.</span></p>
     <div class="sq-go">
       <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
       <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>

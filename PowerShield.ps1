@@ -4,6 +4,7 @@
 .DESCRIPTION
     Makes 126 checks in twelve modules, most of them from the CIS Benchmark for Windows Server, and writes the
     results as text, HTML, CSV and JSON. It only reads, unless it is started with -Fix.
+    The section numbers are those of the CIS Microsoft Windows Server 2022 Benchmark, version 5.0.0.
 .PARAMETER Audit
     Report only. This is what runs when no mode is given.
 .PARAMETER DryRun
@@ -101,6 +102,17 @@ function Save-Change { param([string]$Setting, $Before, $After)
         Export-Csv -Path $Script:ChangeFile -Append -NoTypeInformation -Encoding UTF8
 }
 
+# Says that a setting was changed when it reads back as wanted, and otherwise that it was not. A group policy can hold
+# a setting, and a command that fails stays quiet here.
+function Confirm-Change { param([bool]$Done, [string]$Setting, $Before, $After, [string]$What)
+    if ($Done) {
+        Save-Change $Setting $Before $After
+        Log-Info "     Changed: $What"
+    } else {
+        Log-Info "     Could not change: $What"
+    }
+}
+
 # A registry value, or $null when the key or the value is not there. The .NET call also reads the keys of the
 # ciphers, whose names hold a slash that the registry provider takes for a path.
 function Get-Reg { param([string]$Path, [string]$Name)
@@ -112,13 +124,7 @@ function Get-Reg { param([string]$Path, [string]$Name)
 function Set-Reg { param([string]$Path, [string]$Name, $Value, [string]$What, [string]$Kind = 'DWord')
     $before = Get-Reg $Path $Name
     [Microsoft.Win32.Registry]::SetValue($Path.Replace('HKLM:', 'HKEY_LOCAL_MACHINE'), $Name, $Value, [Microsoft.Win32.RegistryValueKind]$Kind)
-    $after = Get-Reg $Path $Name
-    if ("$after" -eq "$Value") {
-        Save-Change "$Path\$Name" $before $Value
-        Log-Info "     Changed: $What"
-    } else {
-        Log-Info "     Could not change: $What"
-    }
+    Confirm-Change ("$(Get-Reg $Path $Name)" -eq "$Value") "$Path\$Name" $before $Value $What
 }
 
 # ---- 1. Account policies, CIS 1.1 to 1.2
@@ -154,8 +160,8 @@ function Invoke-AccountPolicies {
     else { Log-Fail 'CIS 1.1.5: Password complexity: off' }
 
     $val = $policy['ClearTextPassword']
-    if ([int]$val -eq 0) { Log-Pass 'CIS 1.1.6: Reversible encryption of passwords: off' }
-    else { Log-Fail 'CIS 1.1.6: Reversible encryption of passwords: on (critical)' }
+    if ([int]$val -eq 0) { Log-Pass 'CIS 1.1.7: Reversible encryption of passwords: off' }
+    else { Log-Fail 'CIS 1.1.7: Reversible encryption of passwords: on (critical)' }
 
     $val = $policy['LockoutDuration']
     if ([int]$val -ge 15) { Log-Pass "CIS 1.2.1: Lockout duration: $val minutes" }
@@ -166,8 +172,8 @@ function Invoke-AccountPolicies {
     else { Log-Fail "CIS 1.2.2: Lockout threshold: $(Show-Value $val) (should be 1 to 5)" }
 
     $val = $policy['ResetLockoutCount']
-    if ([int]$val -ge 15) { Log-Pass "CIS 1.2.3: Lockout counter resets after: $val minutes" }
-    else { Log-Fail "CIS 1.2.3: Lockout counter resets after: $(Show-Value $val) (should be 15 minutes or more)" }
+    if ([int]$val -ge 15) { Log-Pass "CIS 1.2.4: Lockout counter resets after: $val minutes" }
+    else { Log-Fail "CIS 1.2.4: Lockout counter resets after: $(Show-Value $val) (should be 15 minutes or more)" }
 }
 
 # ---- 2. Local policies, CIS 2.3
@@ -177,35 +183,37 @@ function Invoke-LocalPolicies {
     $lsa = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'
     $system = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
 
-    # the built in accounts are found by the end of their SID, because both may have been renamed
-    $admin = Get-LocalUser | Where-Object { $_.SID.Value -like 'S-1-5-*-500' } | Select-Object -First 1
-    if (-not $admin) { Log-Skip 'CIS 2.3.1.1: Built in Administrator: not on this server' }
-    elseif (-not $admin.Enabled) { Log-Pass 'CIS 2.3.1.1: Built in Administrator: disabled' }
-    else { Log-Warn 'CIS 2.3.1.1: Built in Administrator: enabled' }
+    # the built in accounts are found by the end of their SID, because both may have been renamed. A domain controller
+    # has none of its own
+    $accounts = if ((Get-CimInstance Win32_OperatingSystem).ProductType -ne 2) { Get-LocalUser }
+    $admin = $accounts | Where-Object { $_.SID.Value -like 'S-1-5-*-500' } | Select-Object -First 1
+    if (-not $admin) { Log-Skip 'Practice: Built in Administrator: not on this server' }
+    elseif (-not $admin.Enabled) { Log-Pass 'Practice: Built in Administrator: disabled' }
+    else { Log-Warn 'Practice: Built in Administrator: enabled' }
 
-    $guest = Get-LocalUser | Where-Object { $_.SID.Value -like 'S-1-5-*-501' } | Select-Object -First 1
-    if (-not $guest) { Log-Skip 'CIS 2.3.1.2: Guest account: not on this server' }
-    elseif (-not $guest.Enabled) { Log-Pass 'CIS 2.3.1.2: Guest account: disabled' }
-    else { Log-Fail 'CIS 2.3.1.2: Guest account: enabled' }
+    $guest = $accounts | Where-Object { $_.SID.Value -like 'S-1-5-*-501' } | Select-Object -First 1
+    if (-not $guest) { Log-Skip 'CIS 2.3.1.1: Guest account: not on this server' }
+    elseif (-not $guest.Enabled) { Log-Pass 'CIS 2.3.1.1: Guest account: disabled' }
+    else { Log-Fail 'CIS 2.3.1.1: Guest account: enabled' }
 
-    if ((Get-Reg $lsa 'LimitBlankPasswordUse') -eq 1) { Log-Pass 'CIS 2.3.1.3: Blank passwords only at the console: on' }
-    else { Log-Fail 'CIS 2.3.1.3: Blank passwords only at the console: not set' }
+    if ((Get-Reg $lsa 'LimitBlankPasswordUse') -eq 1) { Log-Pass 'CIS 2.3.1.2: Blank passwords only at the console: on' }
+    else { Log-Fail 'CIS 2.3.1.2: Blank passwords only at the console: not set' }
 
-    if ((Get-Reg $system 'DontDisplayLastUserName') -eq 1) { Log-Pass 'CIS 2.3.7.1: Last user name hidden at sign in: on' }
-    else { Log-Fail 'CIS 2.3.7.1: Last user name hidden at sign in: off' }
+    if ((Get-Reg $system 'DontDisplayLastUserName') -eq 1) { Log-Pass 'CIS 2.3.7.2: Last user name hidden at sign in: on' }
+    else { Log-Fail 'CIS 2.3.7.2: Last user name hidden at sign in: off' }
 
     $val = Get-Reg $system 'InactivityTimeoutSecs'
-    if ([int]$val -gt 0 -and [int]$val -le 900) { Log-Pass "CIS 2.3.7.4: Lock after inactivity: $val seconds" }
-    else { Log-Fail "CIS 2.3.7.4: Lock after inactivity: $(Show-Value $val) (should be 900 seconds or less)" }
+    if ([int]$val -gt 0 -and [int]$val -le 900) { Log-Pass "CIS 2.3.7.3: Lock after inactivity: $val seconds" }
+    else { Log-Fail "CIS 2.3.7.3: Lock after inactivity: $(Show-Value $val) (should be 900 seconds or less)" }
 
     if ((Get-Reg 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters' 'RequireSecuritySignature') -eq 1) { Log-Pass 'CIS 2.3.8.1: SMB client signing: required' }
     else { Log-Fail 'CIS 2.3.8.1: SMB client signing: not required' }
 
-    if ((Get-Reg 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters' 'RequireSecuritySignature') -eq 1) { Log-Pass 'CIS 2.3.9.1: SMB server signing: required' }
-    else { Log-Fail 'CIS 2.3.9.1: SMB server signing: not required' }
+    if ((Get-Reg 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters' 'RequireSecuritySignature') -eq 1) { Log-Pass 'CIS 2.3.9.2: SMB server signing: required' }
+    else { Log-Fail 'CIS 2.3.9.2: SMB server signing: not required' }
 
-    if ((Get-Reg $lsa 'RestrictAnonymousSAM') -eq 1) { Log-Pass 'CIS 2.3.10.1: Anonymous listing of accounts: blocked' }
-    else { Log-Fail 'CIS 2.3.10.1: Anonymous listing of accounts: allowed' }
+    if ((Get-Reg $lsa 'RestrictAnonymousSAM') -eq 1) { Log-Pass 'CIS 2.3.10.2: Anonymous listing of accounts: blocked' }
+    else { Log-Fail 'CIS 2.3.10.2: Anonymous listing of accounts: allowed' }
 
     $val = Get-Reg $lsa 'LmCompatibilityLevel'
     if ([int]$val -ge 5) { Log-Pass "CIS 2.3.11.7: LAN Manager level: $val (NTLMv2 only)" }
@@ -214,8 +222,8 @@ function Invoke-LocalPolicies {
     if ((Get-Reg $system 'FilterAdministratorToken') -eq 1) { Log-Pass 'CIS 2.3.17.1: UAC for the built in Administrator: on' }
     else { Log-Warn 'CIS 2.3.17.1: UAC for the built in Administrator: not set' }
 
-    if ((Get-Reg $system 'EnableInstallerDetection') -eq 1) { Log-Pass 'CIS 2.3.17.3: UAC asks before an installer runs: on' }
-    else { Log-Fail 'CIS 2.3.17.3: UAC asks before an installer runs: off' }
+    if ((Get-Reg $system 'EnableInstallerDetection') -eq 1) { Log-Pass 'CIS 2.3.17.4: UAC asks before an installer runs: on' }
+    else { Log-Fail 'CIS 2.3.17.4: UAC asks before an installer runs: off' }
 
     if ((Get-Reg $system 'EnableLUA') -eq 1) { Log-Pass 'CIS 2.3.17.6: UAC: on' }
     else { Log-Fail 'CIS 2.3.17.6: UAC: off (critical)' }
@@ -226,21 +234,21 @@ function Invoke-AuditPolicy {
     Log-Section '3' 'Audit policy' 'CIS 17'
 
     $wanted = [ordered]@{
-        'Credential Validation'        = 'Success and Failure'
-        'Security Group Management'    = 'Success'
-        'User Account Management'      = 'Success and Failure'
-        'Process Creation'             = 'Success'
-        'Account Lockout'              = 'Failure'
-        'Logoff'                       = 'Success'
-        'Logon'                        = 'Success and Failure'
-        'Special Logon'                = 'Success'
-        'Removable Storage'            = 'Success and Failure'
-        'Audit Policy Change'          = 'Success'
-        'Authentication Policy Change' = 'Success'
-        'Sensitive Privilege Use'      = 'Success and Failure'
-        'Security State Change'        = 'Success'
-        'Security System Extension'    = 'Success'
-        'System Integrity'             = 'Success and Failure'
+        'Credential Validation'        = '17.1.1', 'Success and Failure'
+        'Security Group Management'    = '17.2.5', 'Success'
+        'User Account Management'      = '17.2.6', 'Success and Failure'
+        'Process Creation'             = '17.3.2', 'Success'
+        'Account Lockout'              = '17.5.1', 'Failure'
+        'Logoff'                       = '17.5.3', 'Success'
+        'Logon'                        = '17.5.4', 'Success and Failure'
+        'Special Logon'                = '17.5.6', 'Success'
+        'Removable Storage'            = '17.6.4', 'Success and Failure'
+        'Audit Policy Change'          = '17.7.1', 'Success'
+        'Authentication Policy Change' = '17.7.2', 'Success'
+        'Sensitive Privilege Use'      = '17.8.1', 'Success and Failure'
+        'Security State Change'        = '17.9.3', 'Success'
+        'Security System Extension'    = '17.9.4', 'Success'
+        'System Integrity'             = '17.9.5', 'Success and Failure'
     }
 
     # auditpol prints a category at the margin and its settings two spaces in, name first and value after a gap
@@ -250,10 +258,10 @@ function Invoke-AuditPolicy {
     }
 
     foreach ($name in $wanted.Keys) {
-        $want = $wanted[$name]
+        $id, $want = $wanted[$name]
         $have = $now[$name]
-        if ($have -and $have -match $want) { Log-Pass "CIS 17.x: ${name}: $have" }
-        else { Log-Fail "CIS 17.x: ${name}: $(Show-Value $have) (should be $want)" }
+        if ($have -and $have -match $want) { Log-Pass "CIS ${id}: ${name}: $have" }
+        else { Log-Fail "CIS ${id}: ${name}: $(Show-Value $have) (should be $want)" }
     }
 }
 
@@ -261,125 +269,141 @@ function Invoke-AuditPolicy {
 function Invoke-Firewall {
     Log-Section '4' 'Windows Firewall' 'CIS 9'
 
-    foreach ($name in @('Domain', 'Private', 'Public')) {
+    $sections = [ordered]@{ 'Domain' = '9.1'; 'Private' = '9.2'; 'Public' = '9.3' }
+    foreach ($name in $sections.Keys) {
+        $id = $sections[$name]
         # the active store holds what is in force; the local one says NotConfigured for every default
         $fw = Get-NetFirewallProfile -Name $name -PolicyStore ActiveStore
 
-        if ("$($fw.Enabled)" -eq 'True') { Log-Pass "CIS 9.x: $name profile: on" }
+        if ("$($fw.Enabled)" -eq 'True') { Log-Pass "CIS ${id}: $name profile: on" }
         else {
-            Log-Fail "CIS 9.x: $name profile: off (critical)"
+            Log-Fail "CIS ${id}: $name profile: off (critical)"
             if (Test-CanFix) {
                 Set-NetFirewallProfile -Name $name -Enabled True
-                Save-Change "Firewall, $name profile" $fw.Enabled 'True'
-                Log-Info "     Changed: $name profile is on"
+                $now = (Get-NetFirewallProfile -Name $name -PolicyStore ActiveStore).Enabled
+                Confirm-Change ("$now" -eq 'True') "Firewall, $name profile" $fw.Enabled 'True' "$name profile is on"
             }
         }
 
-        if ("$($fw.DefaultInboundAction)" -eq 'Block') { Log-Pass "CIS 9.x: $name inbound by default: Block" }
-        else { Log-Fail "CIS 9.x: $name inbound by default: $(Show-Value $fw.DefaultInboundAction) (should be Block)" }
+        if ("$($fw.DefaultInboundAction)" -eq 'Block') { Log-Pass "CIS ${id}: $name inbound by default: Block" }
+        else { Log-Fail "CIS ${id}: $name inbound by default: $(Show-Value $fw.DefaultInboundAction) (should be Block)" }
 
-        if ("$($fw.DefaultOutboundAction)" -eq 'Allow') { Log-Pass "CIS 9.x: $name outbound by default: Allow" }
-        else { Log-Warn "CIS 9.x: $name outbound by default: $(Show-Value $fw.DefaultOutboundAction)" }
+        if ("$($fw.DefaultOutboundAction)" -eq 'Allow') { Log-Pass "Practice: $name outbound by default: Allow" }
+        else { Log-Warn "Practice: $name outbound by default: $(Show-Value $fw.DefaultOutboundAction)" }
 
-        if ("$($fw.LogBlocked)" -eq 'True') { Log-Pass "CIS 9.x: $name log of dropped packets: on" }
-        else { Log-Warn "CIS 9.x: $name log of dropped packets: off" }
+        if ("$($fw.LogBlocked)" -eq 'True') { Log-Pass "CIS ${id}: $name log of dropped packets: on" }
+        else { Log-Warn "CIS ${id}: $name log of dropped packets: off" }
     }
 }
 
-# ---- 5. Microsoft Defender and exploit protection, CIS 18.9.47
+# ---- 5. Microsoft Defender and exploit protection, CIS 18.10.42
 function Invoke-Defender {
-    Log-Section '5' 'Microsoft Defender' 'CIS 18.9.47'
+    Log-Section '5' 'Microsoft Defender' 'CIS 18.10.42'
 
     $mp = Get-MpPreference
     if ($mp) {
-        if (-not $mp.DisableRealtimeMonitoring) { Log-Pass 'CIS 18.9.47.x: Real time protection: on' }
-        else { Log-Fail 'CIS 18.9.47.x: Real time protection: off (critical)' }
+        if (-not $mp.DisableRealtimeMonitoring) { Log-Pass 'CIS 18.10.42.10.3: Real time protection: on' }
+        else { Log-Fail 'CIS 18.10.42.10.3: Real time protection: off (critical)' }
 
-        if (-not $mp.DisableBehaviorMonitoring) { Log-Pass 'CIS 18.9.47.x: Behavior monitoring: on' }
-        else { Log-Fail 'CIS 18.9.47.x: Behavior monitoring: off' }
+        if (-not $mp.DisableBehaviorMonitoring) { Log-Pass 'CIS 18.10.42.10.4: Behavior monitoring: on' }
+        else { Log-Fail 'CIS 18.10.42.10.4: Behavior monitoring: off' }
 
-        if ([int]$mp.PUAProtection -eq 1) { Log-Pass 'CIS 18.9.47.x: Unwanted applications: blocked' }
-        else { Log-Warn 'CIS 18.9.47.x: Unwanted applications: not blocked' }
+        if ([int]$mp.PUAProtection -eq 1) { Log-Pass 'CIS 18.10.42: Unwanted applications: blocked' }
+        else { Log-Warn 'CIS 18.10.42: Unwanted applications: not blocked' }
 
-        if (-not $mp.DisableIOAVProtection) { Log-Pass 'CIS 18.9.47.x: Scan of downloads: on' }
-        else { Log-Fail 'CIS 18.9.47.x: Scan of downloads: off' }
+        if (-not $mp.DisableIOAVProtection) { Log-Pass 'CIS 18.10.42.10.2: Scan of downloads: on' }
+        else { Log-Fail 'CIS 18.10.42.10.2: Scan of downloads: off' }
 
-        if ([int]$mp.MAPSReporting -ge 2) { Log-Pass 'CIS 18.9.47.x: Cloud protection: advanced' }
-        else { Log-Warn "CIS 18.9.47.x: Cloud protection: level $(Show-Value $mp.MAPSReporting)" }
+        if ([int]$mp.MAPSReporting -ge 2) { Log-Pass 'CIS 18.10.42.5.2: Cloud protection: advanced' }
+        else { Log-Warn "CIS 18.10.42.5.2: Cloud protection: level $(Show-Value $mp.MAPSReporting)" }
 
-        if ([int]$mp.SubmitSamplesConsent -ge 1) { Log-Pass 'CIS 18.9.47.x: Sample submission: on' }
-        else { Log-Warn 'CIS 18.9.47.x: Sample submission: asks each time' }
+        switch ([int]$mp.SubmitSamplesConsent) {
+            1 { Log-Pass 'Microsoft: Sample submission: safe samples are sent' }
+            3 { Log-Pass 'Microsoft: Sample submission: all samples are sent' }
+            2 { Log-Warn 'Microsoft: Sample submission: never' }
+            default { Log-Warn 'Microsoft: Sample submission: asks each time' }
+        }
 
         $status = Get-MpComputerStatus
         if ($status) {
             $age = [int]$status.AntivirusSignatureAge
-            if ($age -le 1) { Log-Pass "NIST: Defender signatures: $age days old" }
-            elseif ($age -le 7) { Log-Warn "NIST: Defender signatures: $age days old" }
-            else { Log-Fail "NIST: Defender signatures: $age days old" }
+            if ($age -le 1) { Log-Pass "Practice: Defender signatures: $age days old" }
+            elseif ($age -le 7) { Log-Warn "Practice: Defender signatures: $age days old" }
+            else { Log-Fail "Practice: Defender signatures: $age days old" }
         }
     } else {
-        Log-Warn 'CIS 18.9.47.x: Microsoft Defender does not answer on this server'
+        Log-Warn 'CIS 18.10.42: Microsoft Defender does not answer on this server'
     }
 
     $val = Get-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' 'MoveImages'
-    if ($null -eq $val -or [int]$val -ne 0) { Log-Pass 'NIST: Address space randomisation: on' }
-    else { Log-Fail 'NIST: Address space randomisation: off' }
+    if ($null -eq $val -or [int]$val -ne 0) { Log-Pass 'Practice: Address space randomisation: on' }
+    else { Log-Fail 'Practice: Address space randomisation: off' }
 
-    if ((Get-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard' 'EnableVirtualizationBasedSecurity') -eq 1) { Log-Pass 'STIG: Virtualization based security, which Credential Guard needs: on' }
-    else { Log-Warn 'STIG: Virtualization based security, which Credential Guard needs: not set' }
+    # a group policy writes to the second place
+    $vbs = @('HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard', 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard') |
+        ForEach-Object { Get-Reg $_ 'EnableVirtualizationBasedSecurity' }
+    if ($vbs -contains 1) { Log-Pass 'CIS 18.9.5.1: Virtualization based security, which Credential Guard needs: on' }
+    else { Log-Warn 'CIS 18.9.5.1: Virtualization based security, which Credential Guard needs: not set' }
 }
 
-# ---- 6. Network, CIS 18.4
+# ---- 6. Network, CIS 18.4, 18.6 and 18.10
 function Invoke-NetworkSecurity {
-    Log-Section '6' 'Network' 'CIS 18.4'
+    Log-Section '6' 'Network' 'CIS 18.4, 18.6 and 18.10'
 
     $smb = Get-SmbServerConfiguration
-    if (-not $smb) { Log-Skip 'CIS 18.4.x: SMBv1: this server has no file sharing' }
-    elseif (-not $smb.EnableSMB1Protocol) { Log-Pass 'CIS 18.4.x: SMBv1: off' }
+    if (-not $smb) { Log-Skip 'CIS 18.4.3: SMBv1: this server has no file sharing' }
+    elseif (-not $smb.EnableSMB1Protocol) { Log-Pass 'CIS 18.4.3: SMBv1: off' }
     else {
-        Log-Fail 'CIS 18.4.x: SMBv1: on (critical)'
+        Log-Fail 'CIS 18.4.3: SMBv1: on (critical)'
         if (Test-CanFix) {
             Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
-            Save-Change 'SMB server, EnableSMB1Protocol' 'True' 'False'
-            Log-Info '     Changed: SMBv1 is off'
+            Confirm-Change (-not (Get-SmbServerConfiguration).EnableSMB1Protocol) 'SMB server, EnableSMB1Protocol' 'True' 'False' 'SMBv1 is off'
         }
     }
 
-    if ($smb.EncryptData) { Log-Pass 'NIST: SMB encryption: on' }
-    else { Log-Warn 'NIST: SMB encryption: off' }
+    if ($smb.EncryptData) { Log-Pass 'Practice: SMB encryption: on' }
+    else { Log-Warn 'Practice: SMB encryption: off' }
 
     $winrm = Get-Service WinRM
-    if ("$($winrm.Status)" -ne 'Running') { Log-Pass 'CIS 18.9.x: WinRM: not running' }
-    else { Log-Warn 'CIS 18.9.x: WinRM: running, make sure it answers on HTTPS only' }
+    if ("$($winrm.Status)" -ne 'Running') { Log-Pass 'CIS 18.10.90.2.2: WinRM: not running' }
+    else { Log-Warn 'CIS 18.10.90.2.2: WinRM: running, make sure it answers on HTTPS only' }
 
     $dns = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'
     $val = Get-Reg $dns 'EnableMulticast'
-    if ($null -ne $val -and [int]$val -eq 0) { Log-Pass 'CIS 18.4.x: LLMNR: off' }
+    if ($null -ne $val -and [int]$val -eq 0) { Log-Pass 'CIS 18.6.4.4: LLMNR: off' }
     else {
-        Log-Fail 'CIS 18.4.x: LLMNR: on, and names can be poisoned'
+        Log-Fail 'CIS 18.6.4.4: LLMNR: on, and names can be poisoned'
         if (Test-CanFix) { Set-Reg $dns 'EnableMulticast' 0 'LLMNR is off' }
     }
 
     $open = @(Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled=TRUE' | Where-Object { $_.TcpipNetbiosOptions -ne 2 })
-    if ($open.Count -eq 0) { Log-Pass 'NIST: NetBIOS over TCP/IP: off on every adapter' }
-    else { Log-Warn "NIST: NetBIOS over TCP/IP: on for $($open.Count) adapters" }
+    if ($open.Count -eq 0) { Log-Pass 'Practice: NetBIOS over TCP/IP: off on every adapter' }
+    else { Log-Warn "Practice: NetBIOS over TCP/IP: on for $($open.Count) adapters" }
 
     $val = Get-Reg 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters' 'DisabledComponents'
-    if ([int]$val -eq 255) { Log-Pass 'STIG: IPv6: off' }
-    else { Log-Warn 'STIG: IPv6: on, filter it as you filter IPv4' }
+    # level 2 of the benchmark. Microsoft advises against it: some parts of Windows need IPv6
+    if ([int]$val -eq 255) { Log-Pass 'CIS 18.6.19.2.1: IPv6: off' }
+    else { Log-Warn 'CIS 18.6.19.2.1: IPv6: on, filter it as you filter IPv4' }
 
+    # a group policy goes before the setting of the server itself
     $server = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
-    if ((Get-Reg $server 'fDenyTSConnections') -eq 1) { Log-Pass 'CIS 18.9.x: Remote Desktop: off' }
+    $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'
+    $off = Get-Reg $policy 'fDenyTSConnections'
+    if ($null -eq $off) { $off = Get-Reg $server 'fDenyTSConnections' }
+    $nla = Get-Reg $policy 'UserAuthentication'
+    if ($null -eq $nla) { $nla = Get-Reg "$server\WinStations\RDP-Tcp" 'UserAuthentication' }
+    if ($off -eq 1) { Log-Pass 'Practice: Remote Desktop: off' }
     else {
-        Log-Warn 'CIS 18.9.x: Remote Desktop: on'
-        if ((Get-Reg "$server\WinStations\RDP-Tcp" 'UserAuthentication') -eq 1) { Log-Pass 'CIS 18.9.x: Remote Desktop asks for the user first (NLA): on' }
-        else { Log-Fail 'CIS 18.9.x: Remote Desktop asks for the user first (NLA): off (critical)' }
+        Log-Warn 'Practice: Remote Desktop: on'
+        if ($nla -eq 1) { Log-Pass 'CIS 18.10.57.3.9.4: Remote Desktop asks for the user first (NLA): on' }
+        else { Log-Fail 'CIS 18.10.57.3.9.4: Remote Desktop asks for the user first (NLA): off (critical)' }
     }
 }
 
-# ---- 7. Services, CIS 5
+# ---- 7. Services, from section 5 of the CIS Benchmark for Windows clients. The one for servers names the Print Spooler
+# alone, which is in the last module
 function Invoke-Services {
-    Log-Section '7' 'Services' 'CIS 5'
+    Log-Section '7' 'Services' 'CIS for clients, 5'
 
     $list = [ordered]@{
         'Browser'        = 'Computer Browser'
@@ -407,89 +431,99 @@ function Invoke-Services {
     foreach ($name in $list.Keys) {
         $what = $list[$name]
         $service = Get-Service -Name $name
-        if (-not $service) { Log-Pass "CIS 5.x: ${what}: not installed" }
+        if (-not $service) { Log-Pass "CIS for clients: ${what}: not installed" }
         elseif ("$($service.Status)" -eq 'Running') {
-            Log-Fail "CIS 5.x: ${what}: running"
+            Log-Fail "CIS for clients: ${what}: running"
             if (Test-CanFix) {
                 $before = $service.StartType
+                $with = @($service.DependentServices | Where-Object { "$($_.Status)" -eq 'Running' })    # -Force stops these as well
                 Stop-Service -Name $name -Force
                 Set-Service -Name $name -StartupType Disabled
-                Save-Change "Service, $name" "Running, $before" 'Stopped, Disabled'
-                Log-Info "     Changed: $what is stopped and disabled"
+                $now = Get-Service -Name $name
+                $state = "$($now.Status), $($now.StartType)"
+                Confirm-Change ("$($now.Status)" -ne 'Running') "Service, $name" "Running, $before" $state "${what}: $state"
+                foreach ($d in $with) {
+                    Confirm-Change ("$((Get-Service -Name $d.Name).Status)" -eq 'Stopped') "Service, $($d.Name)" 'Running' 'Stopped' "$($d.DisplayName) stopped with it"
+                }
             }
         }
-        elseif ("$($service.StartType)" -eq 'Disabled') { Log-Pass "CIS 5.x: ${what}: disabled" }
-        else { Log-Warn "CIS 5.x: ${what}: stopped, starts $($service.StartType)" }
+        elseif ("$($service.StartType)" -eq 'Disabled') { Log-Pass "CIS for clients: ${what}: disabled" }
+        else { Log-Warn "CIS for clients: ${what}: stopped, starts $($service.StartType)" }
     }
 }
 
-# ---- 8. Registry, CIS 18
+# ---- 8. Registry, most of it CIS 18
 function Invoke-RegistryHardening {
     Log-Section '8' 'Registry' 'CIS 18'
 
     $policies = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows'
     $checks = @(
-        @{ Id = 'CIS 18.9.x';   Path = "$policies\Installer"; Name = 'AlwaysInstallElevated'; Want = 0; What = 'Installers always run as administrator' },
-        @{ Id = 'CIS 18.9.x';   Path = "$policies\WinRM\Client"; Name = 'AllowBasic'; Want = 0; What = 'WinRM client, basic sign in' },
-        @{ Id = 'CIS 18.9.x';   Path = "$policies\WinRM\Client"; Name = 'AllowUnencryptedTraffic'; Want = 0; What = 'WinRM client, traffic in the clear' },
-        @{ Id = 'CIS 18.9.x';   Path = "$policies\WinRM\Service"; Name = 'AllowBasic'; Want = 0; What = 'WinRM service, basic sign in' },
-        @{ Id = 'CIS 18.9.x';   Path = "$policies\WinRM\Service"; Name = 'AllowUnencryptedTraffic'; Want = 0; What = 'WinRM service, traffic in the clear' },
-        @{ Id = 'CIS 9.1.1';    Path = 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile'; Name = 'EnableFirewall'; Want = 1; What = 'Domain firewall held on by policy' },
-        @{ Id = 'STIG';         Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'; Name = 'RunAsPPL'; Want = 1; What = 'LSA protection' },
-        @{ Id = 'STIG';         Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest'; Name = 'UseLogonCredential'; Want = 0; What = 'WDigest keeps passwords in memory' },
-        @{ Id = 'CIS 2.3.17.2'; Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'; Name = 'ConsentPromptBehaviorAdmin'; Want = 2; What = 'UAC prompt for administrators' },
-        @{ Id = 'CIS 18.9.x';   Path = "$policies\PowerShell\ScriptBlockLogging"; Name = 'EnableScriptBlockLogging'; Want = 1; What = 'PowerShell script block logging' },
-        @{ Id = 'NIST';         Path = "$policies\PowerShell\Transcription"; Name = 'EnableTranscripting'; Want = 1; What = 'PowerShell transcripts' },
-        @{ Id = 'CIS 18.8.x';   Path = "$policies\CredentialsDelegation"; Name = 'AllowProtectedCreds'; Want = 1; What = 'Remote Credential Guard' },
-        @{ Id = 'STIG';         Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel'; Name = 'DisableExceptionChainValidation'; Want = 0; What = 'Exception chain validation (SEHOP) switched off' },
-        @{ Id = 'CIS 18.9.x';   Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'; Name = 'AutoAdminLogon'; Want = '0'; What = 'Automatic sign in'; Kind = 'String' }
+        @{ Id = 'CIS 18.10.82'; Path = "$policies\Installer"; Name = 'AlwaysInstallElevated'; Want = 0; What = 'Installers always run as administrator' },
+        @{ Id = 'CIS 18.10.90.1.1'; Path = "$policies\WinRM\Client"; Name = 'AllowBasic'; Want = 0; What = 'WinRM client, basic sign in' },
+        @{ Id = 'CIS 18.10.90.1.2'; Path = "$policies\WinRM\Client"; Name = 'AllowUnencryptedTraffic'; Want = 0; What = 'WinRM client, traffic in the clear' },
+        @{ Id = 'CIS 18.10.90.2.1'; Path = "$policies\WinRM\Service"; Name = 'AllowBasic'; Want = 0; What = 'WinRM service, basic sign in' },
+        @{ Id = 'CIS 18.10.90.2.3'; Path = "$policies\WinRM\Service"; Name = 'AllowUnencryptedTraffic'; Want = 0; What = 'WinRM service, traffic in the clear' },
+        @{ Id = 'CIS 9.1.1'; Path = 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile'; Name = 'EnableFirewall'; Want = 1; What = 'Domain firewall held on by policy' },
+        @{ Id = 'CIS 18.9.27.2'; Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'; Name = 'RunAsPPL'; Want = 1; What = 'LSA protection' },
+        @{ Id = 'CIS 18.4'; Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest'; Name = 'UseLogonCredential'; Want = 0; What = 'WDigest keeps passwords in memory' },
+        @{ Id = 'CIS 2.3.17.2'; Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'; Name = 'ConsentPromptBehaviorAdmin'; Want = 2; Also = 1; What = 'UAC prompt for administrators' },
+        @{ Id = 'CIS 18.10.88.1'; Path = "$policies\PowerShell\ScriptBlockLogging"; Name = 'EnableScriptBlockLogging'; Want = 1; What = 'PowerShell script block logging' },
+        @{ Id = 'CIS 18.10.88.2'; Path = "$policies\PowerShell\Transcription"; Name = 'EnableTranscripting'; Want = 1; What = 'PowerShell transcripts' },
+        @{ Id = 'CIS 18.9.4.2'; Path = "$policies\CredentialsDelegation"; Name = 'AllowProtectedCreds'; Want = 1; What = 'Remote Credential Guard' },
+        @{ Id = 'CIS 18.4.5'; Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\kernel'; Name = 'DisableExceptionChainValidation'; Want = 0; What = 'Exception chain validation (SEHOP) switched off' },
+        @{ Id = 'CIS 18.5.1'; Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'; Name = 'AutoAdminLogon'; Want = '0'; What = 'Automatic sign in'; Kind = 'String' }
     )
 
     foreach ($c in $checks) {
         $val = Get-Reg $c.Path $c.Name
         $kind = if ($c.Kind) { $c.Kind } else { 'DWord' }
-        if ($null -ne $val -and "$val" -eq "$($c.Want)") {
+        # Also is a stricter value, which stays as it is
+        if ($null -ne $val -and ("$val" -eq "$($c.Want)" -or ($null -ne $c.Also -and "$val" -eq "$($c.Also)"))) {
             Log-Pass "$($c.Id): $($c.What): $val"
             continue
         }
         if ($null -eq $val) { Log-Warn "$($c.Id): $($c.What): not set (should be $($c.Want))" }
         else { Log-Fail "$($c.Id): $($c.What): $val (should be $($c.Want))" }
-        if (Test-CanFix) { Set-Reg $c.Path $c.Name $c.Want "$($c.Name) is $($c.Want)" $kind }
+        if (Test-CanFix) {
+            Set-Reg $c.Path $c.Name $c.Want "$($c.Name) is $($c.Want)" $kind
+            # Windows copies this one to the firmware at the next start, and the registry alone does not take it back
+            if ($c.Name -eq 'RunAsPPL' -and (Confirm-SecureBootUEFI)) { Log-Info '     With Secure Boot this value also goes to the firmware. Taking it back needs the opt-out tool of Microsoft' }
+        }
     }
 }
 
-# ---- 9. Event logs, CIS 18.9.26
+# ---- 9. Event logs, CIS 18.10.26
 function Invoke-EventLogs {
-    Log-Section '9' 'Event logs' 'CIS 18.9.26'
+    Log-Section '9' 'Event logs' 'CIS 18.10.26'
 
-    $sizes = [ordered]@{ 'Application' = 32768; 'Security' = 196608; 'System' = 32768; 'Setup' = 32768 }
+    $sizes = [ordered]@{ 'Application' = '18.10.26.1.2', 32768; 'Security' = '18.10.26.2.2', 196608; 'System' = '18.10.26.4.2', 32768; 'Setup' = '18.10.26.3.2', 32768 }
     foreach ($name in $sizes.Keys) {
-        $want = $sizes[$name]
+        $id, $want = $sizes[$name]
         $log = Get-WinEvent -ListLog $name
-        if (-not $log) { Log-Skip "CIS 18.9.26.x: $name log: not on this server"; continue }
+        if (-not $log) { Log-Skip "CIS ${id}: $name log: not on this server"; continue }
         $have = [math]::Round($log.MaximumSizeInBytes / 1024)
-        if ($have -ge $want) { Log-Pass "CIS 18.9.26.x: $name log: $have KB" }
+        if ($have -ge $want) { Log-Pass "CIS ${id}: $name log: $have KB" }
         else {
-            Log-Fail "CIS 18.9.26.x: $name log: $have KB (should be $want KB or more)"
+            Log-Fail "CIS ${id}: $name log: $have KB (should be $want KB or more)"
             if (Test-CanFix) {
                 wevtutil sl $name "/ms:$($want * 1024)"
-                Save-Change "Event log, $name, KB" $have $want
-                Log-Info "     Changed: the $name log holds $want KB"
+                $now = (Get-WinEvent -ListLog $name).MaximumSizeInBytes / 1024
+                Confirm-Change ($now -ge $want) "Event log, $name, KB" $have $want "the $name log holds $want KB"
             }
         }
     }
 
     $sysmon = Get-Service -Name 'Sysmon*' | Select-Object -First 1
-    if ($sysmon -and "$($sysmon.Status)" -eq 'Running') { Log-Pass 'NIST: Sysmon: running' }
-    else { Log-Warn 'NIST: Sysmon: not running' }
+    if ($sysmon -and "$($sysmon.Status)" -eq 'Running') { Log-Pass 'Practice: Sysmon: running' }
+    else { Log-Warn 'Practice: Sysmon: not running' }
 
-    if ((Get-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ModuleLogging' 'EnableModuleLogging') -eq 1) { Log-Pass 'CIS 18.9.x: PowerShell module logging: on' }
-    else { Log-Warn 'CIS 18.9.x: PowerShell module logging: not set' }
+    if ((Get-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ModuleLogging' 'EnableModuleLogging') -eq 1) { Log-Pass 'Practice: PowerShell module logging: on' }
+    else { Log-Warn 'Practice: PowerShell module logging: not set' }
 }
 
-# ---- 10. TLS and ciphers
+# ---- 10. TLS and ciphers, NIST SP 800-52 revision 2
 function Invoke-TLSCrypto {
-    Log-Section '10' 'TLS and ciphers' 'Schannel'
+    Log-Section '10' 'TLS and ciphers' 'NIST SP 800-52'
 
     $base = 'HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL'
 
@@ -520,70 +554,75 @@ function Invoke-TLSCrypto {
 
     foreach ($cipher in @('RC4 128/128', 'RC4 56/128', 'RC4 40/128', 'DES 56/56', 'Triple DES 168', 'NULL')) {
         $val = Get-Reg "$base\Ciphers\$cipher" 'Enabled'
-        if ($null -eq $val) { Log-Warn "STIG: Cipher ${cipher}: not switched off" }
-        elseif ([int]$val -eq 0) { Log-Pass "STIG: Cipher ${cipher}: off" }
-        else { Log-Fail "STIG: Cipher ${cipher}: on" }
+        if ($null -eq $val) { Log-Warn "NIST: Cipher ${cipher}: not switched off" }
+        elseif ([int]$val -eq 0) { Log-Pass "NIST: Cipher ${cipher}: off" }
+        else { Log-Fail "NIST: Cipher ${cipher}: on" }
     }
 }
 
-# ---- 11. Windows Update, CIS 18.9.108
+# ---- 11. Windows Update, CIS 18.10.94
 function Invoke-WindowsUpdate {
-    Log-Section '11' 'Windows Update' 'CIS 18.9.108'
+    Log-Section '11' 'Windows Update' 'CIS 18.10.94'
 
-    if ((Get-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoUpdate') -ne 1) { Log-Pass 'CIS 18.9.108.x: Automatic updates: not switched off' }
-    else { Log-Fail 'CIS 18.9.108.x: Automatic updates: switched off' }
+    if ((Get-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoUpdate') -ne 1) { Log-Pass 'CIS 18.10.94.2.1: Automatic updates: not switched off' }
+    else { Log-Fail 'CIS 18.10.94.2.1: Automatic updates: switched off' }
 
     $last = Get-HotFix | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending | Select-Object -First 1
     if ($last) {
         $days = (New-TimeSpan -Start $last.InstalledOn -End (Get-Date)).Days
-        if ($days -le 30) { Log-Pass "NIST: Last update installed: $days days ago" }
-        elseif ($days -le 60) { Log-Warn "NIST: Last update installed: $days days ago" }
-        else { Log-Fail "NIST: Last update installed: $days days ago" }
+        if ($days -le 30) { Log-Pass "Practice: Last update installed: $days days ago" }
+        elseif ($days -le 60) { Log-Warn "Practice: Last update installed: $days days ago" }
+        else { Log-Fail "Practice: Last update installed: $days days ago" }
     } else {
-        Log-Warn 'NIST: Last update installed: no record'
+        Log-Warn 'Practice: Last update installed: no record'
     }
 
-    if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { Log-Warn 'NIST: A restart is waiting to finish an update' }
-    else { Log-Pass 'NIST: No restart is waiting' }
+    if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { Log-Warn 'Practice: A restart is waiting to finish an update' }
+    else { Log-Pass 'Practice: No restart is waiting' }
 }
 
 # ---- 12. Other settings
 function Invoke-AdditionalHardening {
-    Log-Section '12' 'Other settings' 'CIS, NIST and STIG'
+    Log-Section '12' 'Other settings' 'CIS and practice'
 
     $system = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
-    if ((Get-Reg $system 'LegalNoticeCaption') -and (Get-Reg $system 'LegalNoticeText')) { Log-Pass 'CIS 2.3.7.5: Notice before sign in: set' }
+    $title = Get-Reg $system 'LegalNoticeCaption'
+    $text = Get-Reg $system 'LegalNoticeText'
+    if ($title -and $text) { Log-Pass 'CIS 2.3.7.4 and 2.3.7.5: Notice before sign in: set' }
     else {
-        Log-Fail 'CIS 2.3.7.5: Notice before sign in: not set'
-        if (Test-CanFix) {
-            Set-Reg $system 'LegalNoticeCaption' 'Notice' 'the title of the notice' 'String'
-            Set-Reg $system 'LegalNoticeText' 'Authorized users only. Activity may be monitored.' 'the text of the notice' 'String'
+        Log-Fail 'CIS 2.3.7.4 and 2.3.7.5: Notice before sign in: not set'
+        if (Test-CanFix) {    # only what is empty, so that an approved text stays
+            if (-not $title) { Set-Reg $system 'LegalNoticeCaption' 'Notice' 'the title of the notice' 'String' }
+            if (-not $text) { Set-Reg $system 'LegalNoticeText' 'Authorized users only. Activity may be monitored.' 'the text of the notice' 'String' }
         }
     }
 
     $val = Get-Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' 'NoDriveTypeAutoRun'
-    if ([int]$val -eq 255) { Log-Pass 'CIS 18.9.x: AutoPlay: off for every drive' }
-    else { Log-Fail 'CIS 18.9.x: AutoPlay: not off for every drive' }
+    if ([int]$val -eq 255) { Log-Pass 'CIS 18.10.8.3: AutoPlay: off for every drive' }
+    else { Log-Fail 'CIS 18.10.8.3: AutoPlay: not off for every drive' }
 
     $volume = Get-BitLockerVolume -MountPoint $env:SystemDrive
-    if ("$($volume.ProtectionStatus)" -eq 'On') { Log-Pass 'STIG: BitLocker on the system drive: on' }
-    else { Log-Warn 'STIG: BitLocker on the system drive: off' }
+    if ("$($volume.ProtectionStatus)" -eq 'On') { Log-Pass 'Practice: BitLocker on the system drive: on' }
+    else { Log-Warn 'Practice: BitLocker on the system drive: off' }
 
     $spooler = Get-Service -Name Spooler
-    if ("$($spooler.Status)" -eq 'Running') { Log-Warn 'NIST: Print Spooler: running, stop it on a server that does not print' }
-    else { Log-Pass 'NIST: Print Spooler: not running' }
+    if ("$($spooler.Status)" -eq 'Running') { Log-Warn 'CIS 5: Print Spooler: running, stop it on a server that does not print' }
+    else { Log-Pass 'CIS 5: Print Spooler: not running' }
 
     $val = Get-Reg 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters' 'AutoShareServer'
-    if ($null -ne $val -and [int]$val -eq 0) { Log-Pass 'STIG: Administrative shares: off' }
-    else { Log-Warn 'STIG: Administrative shares: on' }
+    if ($null -ne $val -and [int]$val -eq 0) { Log-Pass 'Practice: Administrative shares: off' }
+    else { Log-Warn 'Practice: Administrative shares: on, which tools for management and backup may need' }
 
     $val = Get-Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' 'FeatureSettingsOverride'
-    if ($null -ne $val) { Log-Pass "NIST: Processor flaws (Spectre, Meltdown): set to $val" }
-    else { Log-Warn 'NIST: Processor flaws (Spectre, Meltdown): left to the default of the release' }
+    # the two lowest bits switch the protection against Spectre and Meltdown off
+    if ($null -eq $val) { Log-Warn 'Microsoft: Processor flaws (Spectre, Meltdown): left to the default of the release' }
+    elseif (([int]$val -band 3) -ne 0) { Log-Fail "Microsoft: Processor flaws (Spectre, Meltdown): protection switched off ($val)" }
+    else { Log-Pass "Microsoft: Processor flaws (Spectre, Meltdown): set to $val" }
 
     $admins = @(Get-LocalGroupMember -SID 'S-1-5-32-544')
-    if ($admins.Count -le 2) { Log-Pass "NIST: Members of Administrators: $($admins.Count)" }
-    else { Log-Warn "NIST: Members of Administrators: $($admins.Count), look at each of them" }
+    if ($admins.Count -eq 0) { Log-Skip 'Practice: Members of Administrators: could not be read' }
+    elseif ($admins.Count -le 2) { Log-Pass "Practice: Members of Administrators: $($admins.Count)" }
+    else { Log-Warn "Practice: Members of Administrators: $($admins.Count), look at each of them" }
 }
 
 # ---- reports

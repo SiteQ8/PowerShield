@@ -4,11 +4,13 @@
 
 1. Add it to the `Invoke-` function of its module in `PowerShield.ps1`.
 2. Report with `Log-Pass`, `Log-Fail`, `Log-Warn` or `Log-Skip`, and start the text with
-   where the check comes from, for example `CIS 1.1.4:`.
+   where the check comes from, for example `CIS 1.1.4:`. The numbers are those of the CIS
+   Microsoft Windows Server 2022 Benchmark, version 5.0.0.
 3. Read the registry with `Get-Reg`. It returns nothing when the value is not there.
-4. Put the change inside `if (Test-CanFix) { ... }`. Write the registry with `Set-Reg`,
-   and record any other change with `Save-Change`. Never use `New-Item -Force` on a
-   registry key: it empties a key that exists.
+4. Put the change inside `if (Test-CanFix) { ... }`. Write the registry with `Set-Reg`.
+   After any other change read the setting again and hand the answer to `Confirm-Change`,
+   which records it. A value that is stricter than the one you want stays as it is. Never
+   use `New-Item -Force` on a registry key: it empties a key that exists.
 5. Add the setting to the list in `docs/index.html`, and a sentence to the README if the
    change can break something.
 

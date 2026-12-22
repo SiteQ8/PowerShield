@@ -43,10 +43,10 @@ Each line has the result, where the check comes from and what was found:
 
 ```
 4. Windows Firewall, CIS 9
-  [PASS] CIS 9.x: Domain profile: on
-  [WARN] CIS 9.x: Domain log of dropped packets: off
-6. Network, CIS 18.4
-  [FAIL] CIS 18.4.x: SMBv1: on (critical)
+  [PASS] CIS 9.1: Domain profile: on
+  [WARN] CIS 9.1: Domain log of dropped packets: off
+6. Network, CIS 18.4, 18.6 and 18.10
+  [FAIL] CIS 18.4.3: SMBv1: on (critical)
   [INFO]      -Fix would change this
 ```
 
@@ -69,25 +69,28 @@ the value the setting had before.
 | `EventLogs` | 6 | 4 | Size of four logs, Sysmon, PowerShell module logging |
 | `TLSCrypto` | 12 | 4 | SSL and TLS versions, weak ciphers |
 | `WindowsUpdate` | 3 | | Automatic updates, last update, waiting restart |
-| `AdditionalHardening` | 7 | 1 | Sign in notice, AutoPlay, BitLocker, Print Spooler, shares, administrators |
+| `AdditionalHardening` | 7 | 1 | Sign in notice, AutoPlay, BitLocker, Print Spooler, shares, processor flaws, administrators |
 
-Most checks carry the section of the CIS Benchmark they come from. Those marked NIST or
-STIG are common practice from those sources and carry no number. Section numbers move
-between editions of the benchmark, so match them with the edition you are assessed
-against.
+Most checks carry the section of the benchmark they come from. The numbers are those of the
+CIS Microsoft Windows Server 2022 Benchmark, version 5.0.0. They move from one edition to
+the next, so match them with the edition you are assessed against. The list of services is
+from the benchmark for Windows clients, because the one for servers names the Print Spooler
+alone. NIST stands for SP 800-52 on TLS, Microsoft for its documentation, and Practice marks
+a check that is common practice and has no number.
 
 ## What -Fix changes
 
 | Part | What it does | Think of this first |
 | --- | --- | --- |
-| Services | Stops and disables those that are running | The list holds IIS, FTP, SNMP and Routing and Remote Access. Leave the module out on a server that offers one of them |
+| Services | Stops and disables those that are running, and stops the services that depend on them | The list holds IIS, FTP, SNMP and Routing and Remote Access. Leave the module out on a server that offers one of them |
 | TLS | Turns off SSL 2.0, SSL 3.0, TLS 1.0 and TLS 1.1 for servers | Old clients can no longer connect. It takes effect after a restart |
 | Network | Turns off SMBv1 and LLMNR | Old scanners, printers and storage boxes may still speak SMBv1 |
-| Registry | Writes the fourteen values of the module | LSA protection keeps out password filters and smart card drivers that are not signed for it |
+| Registry | Writes the fourteen values of the module. One of them turns on the firewall for the domain | LSA protection keeps out password filters and smart card drivers that are not signed for it. With Secure Boot it is also kept in the firmware, and only the opt-out tool of Microsoft takes it back |
 | Event logs | Gives four logs more room | The Security log grows to 192 MB |
 | Firewall | Turns on a profile that is off | Traffic that no rule allows is dropped from that moment |
-| Sign in notice | Writes a short one where there is none | Replace it with the words your organisation approved |
+| Sign in notice | Writes a short title and text where they are empty | Replace it with the words your organisation approved |
 
+After each change the script reads the setting again, and says so when it did not take.
 There is no undo. The file of changes tells you what to put back by hand, so take a
 snapshot of the server first and try it on a test server before a live one.
 
@@ -112,7 +115,7 @@ To add a check, see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security pro
 
 PowerShield is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When Microsoft changes a default in a new release the index is corrected first, and the value is then corrected wherever the chapters quote it. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When Microsoft changes a default in a new release of the server, the value is corrected in the index and wherever the book quotes it. It adds:
 
 - An index of 126 Windows Server settings, each with the value it should have and where to read it (chapter 5, Principles of Security Engineering and Risk)
 - What a server keeps of its passwords in memory, and the three settings that stop it (chapter 6, Identity, Access and National Digital Identity)
@@ -128,13 +131,13 @@ The [About page](https://siteq8.github.io/PowerShield/about/) shows where each o
 
 <a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-&rlm;PowerShield أداة لمدير الخوادم تقرأ 126 إعدادا في خادم Windows وتبين القيمة التي ينبغي أن يكون عليها كل إعداد، ثم تغير 48 منها إذا طلبت ذلك.
+&rlm;PowerShield أداة لمدير الخوادم تقرأ 126 إعدادا في خادم ويندوز وتبين القيمة التي ينبغي أن يكون عليها كل إعداد، ثم تغير 48 منها إذا طلبت ذلك.
 
 أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين تغير Microsoft إعدادا افتراضيا في إصدار جديد من الخادم يعدل الفهرس أولا، ثم تصحح القيمة في الجدول المقابل من الفصل.
+إذا غيرت مايكروسوفت إعدادا افتراضيا في إصدار جديد من الخادم صححت قيمته في الفهرس وفي كل موضع يذكرها من الكتاب.
 
 - ما يبقى من كلمات المرور في ذاكرة الخادم، والإعدادات الثلاثة التي تمنعه (الفصل 6، الهوية والمصادقة وإدارة الصلاحيات)
 - فهرس من 126 إعدادا في Windows Server، لكل إعداد قيمته المطلوبة ومكان قراءته (الفصل 8، أمن الأنظمة ونقاط النهاية)

@@ -21,6 +21,14 @@ holds. One of them was `Control\Lsa`.
 - The firewall is read as it is in force, logon auditing and ciphers with a slash in their
   name are found, and the modules run in their order.
 - The compliance matrix is gone, because its STIG numbers had no source.
+- The section numbers are those of the CIS Microsoft Windows Server 2022 Benchmark, version
+  5.0.0. They came from two older editions.
+- `-Fix` reports a change only when the setting reads back as wanted. It leaves a stricter
+  UAC prompt and a notice that is already there, and lists the services that stop with
+  another one.
+- Sample submission set to never, and protection against Spectre and Meltdown that is
+  switched off, no longer pass.
+- Remote Desktop and virtualization based security are also read from the group policy.
 - The report and the project page were laid out again.
 
 ## 2.0.0, 2026-03-09
