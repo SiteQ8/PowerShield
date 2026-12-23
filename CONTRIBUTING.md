@@ -11,8 +11,9 @@
    After any other change read the setting again and hand the answer to `Confirm-Change`,
    which records it. A value that is stricter than the one you want stays as it is. Never
    use `New-Item -Force` on a registry key: it empties a key that exists.
-5. Add the setting to the list in `docs/index.html`, and a sentence to the README if the
-   change can break something.
+5. Add a row for the setting to the list in `docs/index.html` and in `docs/ar/index.html`,
+   with `data-fix` when `-Fix` changes it, and correct the numbers in the line of its module.
+6. Add a sentence to the README if the change can break something.
 
 Windows PowerShell 5.1 has to be able to run it: plain ASCII, no modules to install.
 
