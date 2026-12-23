@@ -742,7 +742,8 @@ $modules = [ordered]@{
     'AdditionalHardening' = { Invoke-AdditionalHardening }
 }
 
-$names = if ($Module) { $Module } else { @($modules.Keys) }
+# powershell.exe -File hands over A,B as one name, so it is taken apart here
+$names = if ($Module) { @($Module -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } else { @($modules.Keys) }
 foreach ($name in $names) {
     if ($modules.Contains($name)) { & $modules[$name] }
     else { Log-Info "There is no module named $name" }

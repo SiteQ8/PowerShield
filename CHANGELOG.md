@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `-Module Firewall,TLSCrypto` works through `powershell.exe -File` as well, where the two names used to arrive as
+  one that does not exist.
+
 ## 2.1.0, 2026-12-22
 
 **If you ran an earlier version with `-Fix`, compare the server with a backup.** It called
